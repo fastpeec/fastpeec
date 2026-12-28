@@ -16,7 +16,7 @@ Fast-PEEC v0.1 is currently in **free public evaluation** under the **GNU Affero
 
 ## Future Commercial / Proprietary Licensing Inquiries
 If you are evaluating Fast-PEEC for integration into a closed-source EDA product, a distributed commercial tool, or a hosted commercial AI-EDA service and want to discuss non-AGPL licensing or missing capabilities (such as additional PDK stackup parsers or non-Linux platform wheels), please open a GitHub issue or contact the author at:
-- **Contact**: `<AUTHOR_EMAIL_PLACEHOLDER>` *(to be populated before public repository release)*
+- **Contact**: `coreykao8787@gmail.com`
 
 > **Currently NOT included in v0.1** (do not assume availability): native `.proc`/`.itf`/`.ltd` foundry parser, Windows/macOS prebuilt wheels, SLA/enterprise support, or source escrow.
 
