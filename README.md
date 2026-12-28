@@ -81,14 +81,14 @@ On high-core-count CPUs (28 logical threads), leaving `OPENBLAS_NUM_THREADS` uns
 2. **High-Frequency Radiation & Substrate Magnetic Eddy Loss (>50–60 GHz)**: While the exact 2D volumetric rectangular-bar SIBC fixes conductor skin/corner crowding (`Q` median `+9.2%` @ 50 GHz vs OpenEMS), quasistatic `Lp` omits full-wave radiation (`~0.17 Ω` on `R=36 µm` coils @ 70 GHz) and magnetic eddy currents on low-resistivity Si (`< 10 Ω·cm`). **Do not trust v0.1 alone for >50 GHz loss/`Q` ranking — arbitrate elite candidates on EMX / full-wave EM.**
 3. **No Foundry Stackup Parsers Yet**: No `.proc`, `.itf`, or `.ltd` parser in v0.1; stackups use JSON (`examples/example_stackup.json`) or presets (`sg13g2`, `microstrip`).
 4. **GDSII Importer Constraints**: Manhattan and 45° polygons (`gdstk`) with manual JSON layer map (`examples/example_layer_map.json`) and explicit GDS port text labels (`P1` / `P1:ref`). No curved polygons or dummy fill yet.
-5. **Packaging & CI**: Prebuilt wheels are automated via GitHub Actions ([`.github/workflows/ci_and_release.yml`](.github/workflows/ci_and_release.yml)) for **Linux x86_64 (Py3.10–3.13)**, **macOS arm64 (Py3.11–3.12)**, and **Windows x64 (Py3.11–3.12)** on `v*` release tags (locally verified on Linux x86_64 Py3.12; macOS/Windows wheels and [`Dockerfile`](Dockerfile) build/smoke-test are verified by CI on GitHub runners). Pure-Python fallback works automatically if the Rust extension is absent (~1.7–2.5× slower).
+5. **Packaging & CI**: Prebuilt wheels are published on GitHub Releases via GitHub Actions ([`.github/workflows/ci_and_release.yml`](.github/workflows/ci_and_release.yml)) for **Linux x86_64 (Py3.10–3.13)** and **Windows x64 (Py3.11–3.12)**, plus source tarball (`sdist`) and CI-verified [`Dockerfile`](Dockerfile) (`docker build` + full tests/CLI/MCP smoke-test on `ubuntu-latest`). macOS users can run via Docker or build from source (`cargo` + `maturin`); pure-Python fallback works automatically if the Rust extension is absent (~1.7–2.5× slower).
 
 ---
 
 ## Install
 
 ### Option A: Prebuilt Wheel (No Rust Required)
-Download the wheel matching your OS/Python version from GitHub Releases (automated for Linux x86_64 Py3.10–3.13, macOS arm64 Py3.11–3.12, Windows x64 Py3.11–3.12):
+Download the wheel matching your OS/Python version from [GitHub Releases](https://github.com/fastpeec/fastpeec/releases) (**Linux x86_64 Py3.10–3.13** and **Windows x64 Py3.11–3.12**):
 ```bash
 pip install fastpeec-0.1.0-*.whl
 ```
