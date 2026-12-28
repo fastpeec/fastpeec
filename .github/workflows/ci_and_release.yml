@@ -39,17 +39,6 @@ jobs:
             python: "3.13"
             manylinux: auto
             maturin_args: --release --out dist -i 3.13
-          # macOS Apple Silicon (arm64)
-          - os: macos-latest
-            target: aarch64
-            python: "3.11"
-            manylinux: ""
-            maturin_args: --release --out dist
-          - os: macos-latest
-            target: aarch64
-            python: "3.12"
-            manylinux: ""
-            maturin_args: --release --out dist
           # Windows x64
           - os: windows-latest
             target: x64
