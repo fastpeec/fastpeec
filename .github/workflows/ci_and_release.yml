@@ -1,0 +1,151 @@
+name: CI, Docker & Multi-Platform Wheel Release
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-wheels:
+    name: Build & Test (${{ matrix.os }} / py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Linux x86_64 manylinux (Py3.10 - Py3.13)
+          - os: ubuntu-latest
+            target: x86_64
+            python: "3.10"
+            manylinux: auto
+            maturin_args: --release --out dist -i 3.10
+          - os: ubuntu-latest
+            target: x86_64
+            python: "3.11"
+            manylinux: auto
+            maturin_args: --release --out dist -i 3.11
+          - os: ubuntu-latest
+            target: x86_64
+            python: "3.12"
+            manylinux: auto
+            maturin_args: --release --out dist -i 3.12
+          - os: ubuntu-latest
+            target: x86_64
+            python: "3.13"
+            manylinux: auto
+            maturin_args: --release --out dist -i 3.13
+          # macOS Apple Silicon (arm64)
+          - os: macos-14
+            target: aarch64
+            python: "3.11"
+            manylinux: ""
+            maturin_args: --release --out dist
+          - os: macos-14
+            target: aarch64
+            python: "3.12"
+            manylinux: ""
+            maturin_args: --release --out dist
+          # Windows x64
+          - os: windows-latest
+            target: x64
+            python: "3.11"
+            manylinux: ""
+            maturin_args: --release --out dist
+          - os: windows-latest
+            target: x64
+            python: "3.12"
+            manylinux: ""
+            maturin_args: --release --out dist
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Build Rust + Python wheel via maturin
+        uses: PyO3/maturin-action@v1
+        with:
+          command: build
+          args: ${{ matrix.maturin_args }}
+          manylinux: ${{ matrix.manylinux }}
+
+      - name: Install built wheel into clean venv & verify Rust extension
+        shell: bash
+        run: |
+          python -m venv .venv_ci
+          if [ -f .venv_ci/Scripts/python.exe ]; then
+            PY=.venv_ci/Scripts/python.exe
+            CLI=.venv_ci/Scripts/fastpeec.exe
+          else
+            PY=.venv_ci/bin/python
+            CLI=.venv_ci/bin/fastpeec
+          fi
+          "$PY" -m pip install --upgrade pip
+          "$PY" -m pip install dist/*.whl
+          "$PY" -c "import fastpeec, fastpeec.kernels as fk; assert fk.HAS_RUST, 'Rust extension not loaded'; print('OK HAS_RUST=True from', fastpeec.__file__)"
+          "$PY" tests/test_stage0_analytical.py
+          "$PY" tests/test_w2_features.py
+          "$PY" tests/test_gds_stress.py
+          "$CLI" eval --stackup examples/example_stackup.json --layout examples/example_layout.json --fstart 10 --fstop 80 --npts 15 --out ci_tf.s4p > /dev/null
+          "$CLI" eval --stackup sg13g2 --gds examples/example_inductor_sg13g2.gds --layer-map examples/example_layer_map.json --fstart 10 --fstop 80 --npts 15 --out ci_ind.s2p > /dev/null
+          "$PY" examples/demo_30s_mcp_agent.py
+
+      - name: Upload wheel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.target }}-py${{ matrix.python }}
+          path: dist/*.whl
+
+  sdist:
+    name: Build Source Distribution (sdist)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+
+  docker-verify:
+    name: Build & Smoke-Test Dockerfile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build multi-stage Docker image
+        run: docker build -t fastpeec:ci .
+      - name: Run tests, CLI & MCP demo inside container
+        run: |
+          docker run --rm fastpeec:ci python -c "import fastpeec.kernels as fk; assert fk.HAS_RUST"
+          docker run --rm fastpeec:ci python tests/test_stage0_analytical.py
+          docker run --rm fastpeec:ci python tests/test_w2_features.py
+          docker run --rm fastpeec:ci python tests/test_gds_stress.py
+          docker run --rm fastpeec:ci fastpeec eval --stackup examples/example_stackup.json --layout examples/example_layout.json --fstart 10 --fstop 80 --npts 15 --out /tmp/out.s4p > /dev/null
+          docker run --rm fastpeec:ci python examples/demo_30s_mcp_agent.py
+
+  release:
+    name: Publish GitHub Release with Multi-Platform Wheels
+    needs: [build-wheels, sdist, docker-verify]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Download all built wheels and sdist
+        uses: actions/download-artifact@v4
+        with:
+          path: release_assets
+          merge-multiple: true
+      - name: Create GitHub Release & attach wheels
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release_assets/*
+          generate_release_notes: true

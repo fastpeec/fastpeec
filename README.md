@@ -30,23 +30,34 @@ Fast-PEEC is designed to sit **upstream** of full-wave tools, not replace them:
 
 ---
 
-## Key Benchmark 1: Candidate Ranking Correlation (Spearman $\rho$, N=12 SG13G2 Transformers)
+## Key Benchmark 1: Candidate Ranking Correlation (Spearman $\rho$)
 
-For pre-EMX agent screening, **ranking fidelity** matters more than single-point error alone. We evaluated **12 predetermined 4-port stacked IHP SG13G2 transformer candidates** spanning radius `R ∈ [20, 32] µm`, radial offset `dr ∈ [0, 6] µm`, and widths `wp, ws ∈ [2, 7] µm` (so `Lp`, `|k|`, and `|Sdd21|` vary independently) at **50 GHz** on both Fast-PEEC v0.1 and OpenEMS v0.37.0.
+For pre-EMX agent screening, **ranking fidelity** matters more than single-point error alone. We ran two reproducible SG13G2 sweeps against OpenEMS v0.37.0:
+1. **N=12 4-Port Stacked Transformers @ 50 GHz (PEC metal)**: varying radius `R ∈ [20, 32] µm`, radial offset `dr ∈ [0, 6] µm`, and widths `wp, ws ∈ [2, 7] µm` so `Lp`, `|k|`, and `|Sdd21|` vary independently ([`bench_ranking_spearman.py`](benchmarks/bench_ranking_spearman.py), [`w3_ranking_spearman_20261229.json`](benchmarks/w3_ranking_spearman_20261229.json)).
+2. **N=9 Lossy Conductive-Si Inductors (10/30/50/70 GHz)**: `TopMetal1` (`σ=2.78e7 S/m, t=2 µm`) over 50 Ω·cm conductive Si across `R ∈ {20, 28, 36} µm × w ∈ {3, 6, 10} µm` vs OpenEMS `AddConductingSheet` ([`bench_lossy_q_ranking.py`](benchmarks/bench_lossy_q_ranking.py), [`w3_lossy_q_ranking_20261229.json`](benchmarks/w3_lossy_q_ranking_20261229.json)).
 
-Reproducible script & raw JSON: [`benchmarks/bench_ranking_spearman.py`](benchmarks/bench_ranking_spearman.py), [`benchmarks/w3_ranking_spearman_20261229.json`](benchmarks/w3_ranking_spearman_20261229.json), [`benchmarks/plot_ranking_spearman_v1.py`](benchmarks/plot_ranking_spearman_v1.py).
+![Fast-PEEC v0.1 vs OpenEMS Candidate Ranking Correlation](benchmarks/fig_sg13g2_ranking_spearman_v2_20261229.png)
 
-![Fast-PEEC v0.1 vs OpenEMS Candidate Ranking Correlation](benchmarks/fig_sg13g2_ranking_spearman_20261229.png)
-
-| Metric (N=12 SG13G2 4-Port TFs @ 50 GHz, PEC Metal) | Spearman $\rho$ ($p$-value) | Kendall $\tau$ | Top-3 Overlap | OpenEMS #1 Inside PEEC Top-3? |
+### 1A. Reactive, Coupling & Transmission Screening (N=12 SG13G2 4-Port TFs @ 50 GHz, PEC)
+| Metric | Spearman $\rho$ ($p$-value) | Kendall $\tau$ | Top-3 Overlap | OpenEMS #1 Inside PEEC Top-3? |
 |---|---:|---:|---:|:---:|
 | **Primary Inductance `Lp`** | **`+0.9650`** (`3.9e-7`) | `+0.8788` | `2 / 3` (`C08/C10` ~3 pH apart) | **Yes (`C11`)** |
 | **Secondary Inductance `Ls`** | **`+0.9930`** (`1.3e-10`) | `+0.9697` | `3 / 3` | **Yes (`C11`)** |
 | **Coupling Factor `\|k\|`** | **`+0.9580`** (`9.5e-7`) | `+0.8485` | `3 / 3` | **Yes (`C10`)** |
 | **Diff. Transmission `\|Sdd21\|`** | **`+1.0000`** (`< 1e-15`) | `+1.0000` | `3 / 3` | **Yes (`C10`)** |
 
-- **Total 12-candidate sweep wall time**: Fast-PEEC **`1.11 s`** (`93 ms/eval` warm avg) vs OpenEMS **`201.8 s`** (**`181×` faster**).
-- **Important scope boundary**: This 12-candidate sweep uses lossless PEC metal (`include_loss=False`) and validates reactive/coupling/transmission (`L`, `|k|`, `|Sdd21|`) screening. It does **not** validate high-frequency conductive-Si loss/`Q` ranking — send Top-K elite candidates to EMX / full-wave EM for final loss and `Q` arbitration.
+- **12-candidate sweep wall time**: Fast-PEEC **`1.11 s`** (`93 ms/eval` warm avg) vs OpenEMS **`201.8 s`** (**`181×` faster**).
+
+### 1B. Lossy Conductive-Si `Q` & `L` Screening Audit (N=9 SG13G2 Inductors, `R×w`)
+| Freq | `Q` Spearman $\rho$ ($p$) | `Q` Top-3 Overlap | OE #1 in PEEC Top-3? | Absolute `Q` Error Range | `L` Spearman $\rho$ |
+|---|---:|---:|:---:|---:|---:|
+| **10 GHz** | `+0.9833` (`1.9e-6`) | `3 / 3` | **Yes (`L09`)** | `-2.8% .. +38.8%` | `+0.9833` |
+| **30 GHz** | `+0.9500` (`8.8e-5`) | `3 / 3` | **Yes (`L09`)** | `+11.0% .. +34.5%` | `+0.9833` |
+| **50 GHz** | `+0.9667` (`2.2e-5`) | `3 / 3` | **Yes (`L09`)** | **`+23.5% .. +69.6%`** | `+1.0000` |
+| **70 GHz** | `+0.9167` (`5.1e-4`) | **`2 / 3`** | **Yes (`L06`, but PEEC ranks `L09` #1)** | **`+30.9% .. +84.8%`** | `+1.0000` |
+
+- **9-candidate sweep wall time**: Fast-PEEC **`0.27 s`** (`30 ms/eval`) vs OpenEMS **`101.7 s`** (**`374×` faster**).
+- **What this proves about high-frequency loss**: Fast-PEEC still keeps the true OpenEMS `#1` inside its Top-3 across all 4 frequencies, **but at 70 GHz OpenEMS's `#1` shifts from the large `R=36 µm` coil (`L09`) to `R=28 µm` (`L06`)** because real conductive-Si eddy loss penalizes large-area loops much harder — a `#1` flip Fast-PEEC misses while overestimating absolute `Q` by `+31%..+85%`. **This empirically confirms why high-frequency conductive-Si loss/`Q` ranking cannot be fully trusted and Top-K elites must be arbitrated on EMX / full-wave EM.**
 
 ---
 
@@ -84,19 +95,20 @@ On high-core-count CPUs (28 logical threads), leaving `OPENBLAS_NUM_THREADS` uns
 2. **No Conductive-Si Magnetic Eddy Loss in `Lp`**: Causes `Q` overestimation of `+36%..+50%` at 50–80 GHz on conductive Si. **Do not trust v0.1 alone for high-frequency loss/`Q` ranking — arbitrate elite candidates on EMX / full-wave EM.**
 3. **No Foundry Stackup Parsers Yet**: No `.proc`, `.itf`, or `.ltd` parser in v0.1; stackups use JSON (`examples/example_stackup.json`) or presets (`sg13g2`, `microstrip`).
 4. **GDSII Importer Constraints**: Manhattan and 45° polygons (`gdstk`) with manual JSON layer map (`examples/example_layer_map.json`) and explicit GDS port text labels (`P1` / `P1:ref`). No curved polygons or dummy fill yet.
-5. **Packaging**: Prebuilt Rust wheel targets **Linux x86_64 (Python 3.12)**. Source builds require Rust (`cargo` + `maturin`); a `Dockerfile` is provided for zero-local-Rust runs. Pure-Python fallback works automatically if the Rust extension is absent (~1.7–2.5× slower).
+5. **Packaging & CI**: Prebuilt wheels are automated via GitHub Actions ([`.github/workflows/ci_and_release.yml`](.github/workflows/ci_and_release.yml)) for **Linux x86_64 (Py3.10–3.13)**, **macOS arm64 (Py3.11–3.12)**, and **Windows x64 (Py3.11–3.12)** on `v*` release tags (locally verified on Linux x86_64 Py3.12; macOS/Windows wheels and [`Dockerfile`](Dockerfile) build/smoke-test are verified by CI on GitHub runners). Pure-Python fallback works automatically if the Rust extension is absent (~1.7–2.5× slower).
 
 ---
 
 ## Install
 
-### Option A: Prebuilt Wheel (Linux x86_64, Python 3.12 — No Rust Required)
+### Option A: Prebuilt Wheel (No Rust Required)
+Download the wheel matching your OS/Python version from GitHub Releases (automated for Linux x86_64 Py3.10–3.13, macOS arm64 Py3.11–3.12, Windows x64 Py3.11–3.12):
 ```bash
-pip install fastpeec-0.1.0-cp312-cp312-manylinux_2_34_x86_64.whl
+pip install fastpeec-0.1.0-*.whl
 ```
 *(Automatically installs `numpy`, `scipy`, and `gdstk`.)*
 
-### Option B: Docker (Zero Local Rust/Python Setup)
+### Option B: Docker (Zero Local Rust/Python Setup — CI-Verified on `ubuntu-latest`)
 ```bash
 docker build -t fastpeec:0.1.0 .
 docker run --rm fastpeec:0.1.0 python examples/demo_30s_mcp_agent.py

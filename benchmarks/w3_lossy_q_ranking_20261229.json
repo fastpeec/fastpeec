@@ -1,0 +1,572 @@
+{
+  "n_candidates": 9,
+  "freqs_ghz": [
+    10.0,
+    30.0,
+    50.0,
+    70.0
+  ],
+  "metal_model": "Lossy TopMetal1 (sigma=2.78e7 S/m, t=2um) over 50 Ohm-cm conductive Si; OpenEMS AddConductingSheet vs Fast-PEEC 3D SIBC",
+  "total_peec_warm_ms": 272.0,
+  "total_openems_ms": 101695.5,
+  "speedup_sweep_total": 373.9,
+  "by_freq": {
+    "10G": {
+      "Q": {
+        "spearman_rho": 0.9833,
+        "spearman_p": 1.936e-06,
+        "kendall_tau": 0.9444,
+        "top3_peec": [
+          "L06",
+          "L08",
+          "L09"
+        ],
+        "top3_oe": [
+          "L06",
+          "L08",
+          "L09"
+        ],
+        "top3_overlap": 3,
+        "oe_best_in_peec_top3": true,
+        "oe_best_id": "L09",
+        "rel_err_pct_min": -2.8,
+        "rel_err_pct_max": 38.8
+      },
+      "L": {
+        "spearman_rho": 0.9833,
+        "spearman_p": 1.936e-06,
+        "kendall_tau": 0.9444,
+        "top3_peec": [
+          "L07",
+          "L08",
+          "L09"
+        ],
+        "top3_oe": [
+          "L04",
+          "L07",
+          "L08"
+        ],
+        "top3_overlap": 2,
+        "oe_best_in_peec_top3": true,
+        "oe_best_id": "L07",
+        "rel_err_pct_min": -24.0,
+        "rel_err_pct_max": -12.7
+      }
+    },
+    "30G": {
+      "Q": {
+        "spearman_rho": 0.95,
+        "spearman_p": 8.763e-05,
+        "kendall_tau": 0.8333,
+        "top3_peec": [
+          "L06",
+          "L08",
+          "L09"
+        ],
+        "top3_oe": [
+          "L06",
+          "L08",
+          "L09"
+        ],
+        "top3_overlap": 3,
+        "oe_best_in_peec_top3": true,
+        "oe_best_id": "L09",
+        "rel_err_pct_min": 11.0,
+        "rel_err_pct_max": 34.5
+      },
+      "L": {
+        "spearman_rho": 0.9833,
+        "spearman_p": 1.936e-06,
+        "kendall_tau": 0.9444,
+        "top3_peec": [
+          "L07",
+          "L08",
+          "L09"
+        ],
+        "top3_oe": [
+          "L04",
+          "L07",
+          "L08"
+        ],
+        "top3_overlap": 2,
+        "oe_best_in_peec_top3": true,
+        "oe_best_id": "L07",
+        "rel_err_pct_min": -18.8,
+        "rel_err_pct_max": -7.6
+      }
+    },
+    "50G": {
+      "Q": {
+        "spearman_rho": 0.9667,
+        "spearman_p": 2.155e-05,
+        "kendall_tau": 0.8889,
+        "top3_peec": [
+          "L06",
+          "L08",
+          "L09"
+        ],
+        "top3_oe": [
+          "L06",
+          "L08",
+          "L09"
+        ],
+        "top3_overlap": 3,
+        "oe_best_in_peec_top3": true,
+        "oe_best_id": "L09",
+        "rel_err_pct_min": 23.5,
+        "rel_err_pct_max": 69.6
+      },
+      "L": {
+        "spearman_rho": 1.0,
+        "spearman_p": 0.0,
+        "kendall_tau": 1.0,
+        "top3_peec": [
+          "L07",
+          "L08",
+          "L09"
+        ],
+        "top3_oe": [
+          "L07",
+          "L08",
+          "L09"
+        ],
+        "top3_overlap": 3,
+        "oe_best_in_peec_top3": true,
+        "oe_best_id": "L07",
+        "rel_err_pct_min": -17.4,
+        "rel_err_pct_max": -7.3
+      }
+    },
+    "70G": {
+      "Q": {
+        "spearman_rho": 0.9167,
+        "spearman_p": 0.0005066,
+        "kendall_tau": 0.7778,
+        "top3_peec": [
+          "L06",
+          "L08",
+          "L09"
+        ],
+        "top3_oe": [
+          "L03",
+          "L06",
+          "L09"
+        ],
+        "top3_overlap": 2,
+        "oe_best_in_peec_top3": true,
+        "oe_best_id": "L06",
+        "rel_err_pct_min": 30.9,
+        "rel_err_pct_max": 84.8
+      },
+      "L": {
+        "spearman_rho": 1.0,
+        "spearman_p": 0.0,
+        "kendall_tau": 1.0,
+        "top3_peec": [
+          "L07",
+          "L08",
+          "L09"
+        ],
+        "top3_oe": [
+          "L07",
+          "L08",
+          "L09"
+        ],
+        "top3_overlap": 3,
+        "oe_best_in_peec_top3": true,
+        "oe_best_id": "L07",
+        "rel_err_pct_min": -16.9,
+        "rel_err_pct_max": -8.0
+      }
+    }
+  },
+  "candidates": [
+    {
+      "id": "L01",
+      "R": 20.0,
+      "w": 3.0,
+      "Nn": 76,
+      "Nb": 113,
+      "peec_warm_ms": 42.92,
+      "openems_ms": 11361.1,
+      "freq_data": {
+        "10G": {
+          "L_peec": 76.38,
+          "L_oe": 100.52,
+          "Q_peec": 4.9,
+          "Q_oe": 5.04,
+          "R_peec": 0.98,
+          "R_oe": 1.252
+        },
+        "30G": {
+          "L_peec": 76.2,
+          "L_oe": 93.87,
+          "Q_peec": 13.12,
+          "Q_oe": 10.8,
+          "R_peec": 1.094,
+          "R_oe": 1.639
+        },
+        "50G": {
+          "L_peec": 76.39,
+          "L_oe": 92.47,
+          "Q_peec": 18.93,
+          "Q_oe": 12.49,
+          "R_peec": 1.268,
+          "R_oe": 2.325
+        },
+        "70G": {
+          "L_peec": 76.78,
+          "L_oe": 92.37,
+          "Q_peec": 22.7,
+          "Q_oe": 13.67,
+          "R_peec": 1.488,
+          "R_oe": 2.972
+        }
+      }
+    },
+    {
+      "id": "L02",
+      "R": 20.0,
+      "w": 6.0,
+      "Nn": 108,
+      "Nb": 167,
+      "peec_warm_ms": 17.73,
+      "openems_ms": 9190.9,
+      "freq_data": {
+        "10G": {
+          "L_peec": 61.98,
+          "L_oe": 79.05,
+          "Q_peec": 6.99,
+          "Q_oe": 6.13,
+          "R_peec": 0.557,
+          "R_oe": 0.81
+        },
+        "30G": {
+          "L_peec": 61.6,
+          "L_oe": 74.0,
+          "Q_peec": 16.91,
+          "Q_oe": 13.66,
+          "R_peec": 0.687,
+          "R_oe": 1.021
+        },
+        "50G": {
+          "L_peec": 61.59,
+          "L_oe": 73.21,
+          "Q_peec": 22.64,
+          "Q_oe": 15.84,
+          "R_peec": 0.855,
+          "R_oe": 1.452
+        },
+        "70G": {
+          "L_peec": 61.8,
+          "L_oe": 73.35,
+          "Q_peec": 26.27,
+          "Q_oe": 17.24,
+          "R_peec": 1.035,
+          "R_oe": 1.872
+        }
+      }
+    },
+    {
+      "id": "L03",
+      "R": 20.0,
+      "w": 10.0,
+      "Nn": 140,
+      "Nb": 221,
+      "peec_warm_ms": 24.74,
+      "openems_ms": 8830.9,
+      "freq_data": {
+        "10G": {
+          "L_peec": 49.33,
+          "L_oe": 61.44,
+          "Q_peec": 7.97,
+          "Q_oe": 7.06,
+          "R_peec": 0.389,
+          "R_oe": 0.547
+        },
+        "30G": {
+          "L_peec": 48.92,
+          "L_oe": 57.79,
+          "Q_peec": 18.56,
+          "Q_oe": 16.72,
+          "R_peec": 0.497,
+          "R_oe": 0.651
+        },
+        "50G": {
+          "L_peec": 48.86,
+          "L_oe": 57.39,
+          "Q_peec": 24.54,
+          "Q_oe": 19.87,
+          "R_peec": 0.626,
+          "R_oe": 0.907
+        },
+        "70G": {
+          "L_peec": 48.99,
+          "L_oe": 57.68,
+          "Q_peec": 28.71,
+          "Q_oe": 21.93,
+          "R_peec": 0.751,
+          "R_oe": 1.157
+        }
+      }
+    },
+    {
+      "id": "L04",
+      "R": 28.0,
+      "w": 3.0,
+      "Nn": 96,
+      "Nb": 148,
+      "peec_warm_ms": 14.95,
+      "openems_ms": 13059.3,
+      "freq_data": {
+        "10G": {
+          "L_peec": 128.22,
+          "L_oe": 155.88,
+          "Q_peec": 5.75,
+          "Q_oe": 5.64,
+          "R_peec": 1.402,
+          "R_oe": 1.737
+        },
+        "30G": {
+          "L_peec": 128.47,
+          "L_oe": 146.03,
+          "Q_peec": 15.43,
+          "Q_oe": 12.21,
+          "R_peec": 1.569,
+          "R_oe": 2.254
+        },
+        "50G": {
+          "L_peec": 129.56,
+          "L_oe": 145.24,
+          "Q_peec": 22.11,
+          "Q_oe": 13.71,
+          "R_peec": 1.841,
+          "R_oe": 3.328
+        },
+        "70G": {
+          "L_peec": 131.38,
+          "L_oe": 147.02,
+          "Q_peec": 26.25,
+          "Q_oe": 14.6,
+          "R_peec": 2.201,
+          "R_oe": 4.429
+        }
+      }
+    },
+    {
+      "id": "L05",
+      "R": 28.0,
+      "w": 6.0,
+      "Nn": 138,
+      "Nb": 222,
+      "peec_warm_ms": 27.26,
+      "openems_ms": 9750.2,
+      "freq_data": {
+        "10G": {
+          "L_peec": 108.0,
+          "L_oe": 125.26,
+          "Q_peec": 8.42,
+          "Q_oe": 7.0,
+          "R_peec": 0.806,
+          "R_oe": 1.125
+        },
+        "30G": {
+          "L_peec": 107.86,
+          "L_oe": 117.8,
+          "Q_peec": 20.42,
+          "Q_oe": 16.55,
+          "R_peec": 0.996,
+          "R_oe": 1.342
+        },
+        "50G": {
+          "L_peec": 108.55,
+          "L_oe": 117.75,
+          "Q_peec": 27.12,
+          "Q_oe": 18.68,
+          "R_peec": 1.257,
+          "R_oe": 1.98
+        },
+        "70G": {
+          "L_peec": 109.9,
+          "L_oe": 119.67,
+          "Q_peec": 31.14,
+          "Q_oe": 19.81,
+          "R_peec": 1.552,
+          "R_oe": 2.657
+        }
+      }
+    },
+    {
+      "id": "L06",
+      "R": 28.0,
+      "w": 10.0,
+      "Nn": 164,
+      "Nb": 266,
+      "peec_warm_ms": 36.71,
+      "openems_ms": 11420.3,
+      "freq_data": {
+        "10G": {
+          "L_peec": 90.06,
+          "L_oe": 103.18,
+          "Q_peec": 9.92,
+          "Q_oe": 7.84,
+          "R_peec": 0.571,
+          "R_oe": 0.827
+        },
+        "30G": {
+          "L_peec": 89.8,
+          "L_oe": 97.21,
+          "Q_peec": 23.12,
+          "Q_oe": 19.48,
+          "R_peec": 0.732,
+          "R_oe": 0.941
+        },
+        "50G": {
+          "L_peec": 90.29,
+          "L_oe": 97.43,
+          "Q_peec": 30.31,
+          "Q_oe": 22.31,
+          "R_peec": 0.936,
+          "R_oe": 1.372
+        },
+        "70G": {
+          "L_peec": 91.36,
+          "L_oe": 99.26,
+          "Q_peec": 35.07,
+          "Q_oe": 23.86,
+          "R_peec": 1.146,
+          "R_oe": 1.83
+        }
+      }
+    },
+    {
+      "id": "L07",
+      "R": 36.0,
+      "w": 3.0,
+      "Nn": 108,
+      "Nb": 169,
+      "peec_warm_ms": 15.72,
+      "openems_ms": 15437.5,
+      "freq_data": {
+        "10G": {
+          "L_peec": 181.1,
+          "L_oe": 219.66,
+          "Q_peec": 6.36,
+          "Q_oe": 5.94,
+          "R_peec": 1.79,
+          "R_oe": 2.323
+        },
+        "30G": {
+          "L_peec": 182.35,
+          "L_oe": 207.62,
+          "Q_peec": 17.0,
+          "Q_oe": 12.64,
+          "R_peec": 2.022,
+          "R_oe": 3.095
+        },
+        "50G": {
+          "L_peec": 185.48,
+          "L_oe": 208.54,
+          "Q_peec": 23.98,
+          "Q_oe": 14.14,
+          "R_peec": 2.43,
+          "R_oe": 4.633
+        },
+        "70G": {
+          "L_peec": 190.61,
+          "L_oe": 214.31,
+          "Q_peec": 27.93,
+          "Q_oe": 15.11,
+          "R_peec": 3.001,
+          "R_oe": 6.24
+        }
+      }
+    },
+    {
+      "id": "L08",
+      "R": 36.0,
+      "w": 6.0,
+      "Nn": 156,
+      "Nb": 255,
+      "peec_warm_ms": 32.98,
+      "openems_ms": 11056.5,
+      "freq_data": {
+        "10G": {
+          "L_peec": 154.88,
+          "L_oe": 178.81,
+          "Q_peec": 9.66,
+          "Q_oe": 7.66,
+          "R_peec": 1.007,
+          "R_oe": 1.467
+        },
+        "30G": {
+          "L_peec": 155.51,
+          "L_oe": 168.7,
+          "Q_peec": 23.17,
+          "Q_oe": 18.45,
+          "R_peec": 1.265,
+          "R_oe": 1.723
+        },
+        "50G": {
+          "L_peec": 157.89,
+          "L_oe": 170.45,
+          "Q_peec": 30.11,
+          "Q_oe": 20.4,
+          "R_peec": 1.648,
+          "R_oe": 2.625
+        },
+        "70G": {
+          "L_peec": 162.03,
+          "L_oe": 176.16,
+          "Q_peec": 33.79,
+          "Q_oe": 21.47,
+          "R_peec": 2.109,
+          "R_oe": 3.609
+        }
+      }
+    },
+    {
+      "id": "L09",
+      "R": 36.0,
+      "w": 10.0,
+      "Nn": 204,
+      "Nb": 341,
+      "peec_warm_ms": 59.0,
+      "openems_ms": 11588.8,
+      "freq_data": {
+        "10G": {
+          "L_peec": 131.47,
+          "L_oe": 153.31,
+          "Q_peec": 11.78,
+          "Q_oe": 8.49,
+          "R_peec": 0.701,
+          "R_oe": 1.135
+        },
+        "30G": {
+          "L_peec": 131.83,
+          "L_oe": 144.54,
+          "Q_peec": 26.97,
+          "Q_oe": 21.0,
+          "R_peec": 0.921,
+          "R_oe": 1.297
+        },
+        "50G": {
+          "L_peec": 133.74,
+          "L_oe": 146.41,
+          "Q_peec": 34.36,
+          "Q_oe": 22.71,
+          "R_peec": 1.223,
+          "R_oe": 2.026
+        },
+        "70G": {
+          "L_peec": 137.17,
+          "L_oe": 151.78,
+          "Q_peec": 38.75,
+          "Q_oe": 23.25,
+          "R_peec": 1.557,
+          "R_oe": 2.871
+        }
+      }
+    }
+  ]
+}

@@ -23,8 +23,10 @@ VALIDATION_PLAN_*.md
 # Superseded intermediate benchmark artifacts (keep reproducible JSON + v4 figures tracked)
 benchmarks/w3_results_*.json
 benchmarks/w3_lossy_*.json
+!benchmarks/w3_lossy_q_ranking_20261229.json
 benchmarks/fig_sg13g2_benchmarks_20261229.*
 benchmarks/fig_sg13g2_benchmarks_v2_20261229.*
 benchmarks/fig_sg13g2_benchmarks_v3_rust_20261229.*
+benchmarks/fig_sg13g2_ranking_spearman_20261229.*
 benchmarks/W3_REPORT_20261229.md
 benchmarks/W3_REPORT_v2_20261229.md
