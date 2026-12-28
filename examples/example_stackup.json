@@ -1,0 +1,124 @@
+{
+  "bottom_bc": "PEC",
+  "dielectrics": [
+    {
+      "name": "SUB",
+      "z_bot": 0.0,
+      "z_top": 200.0,
+      "eps_r": 11.9,
+      "tand": 0.0,
+      "sigma": 2.0
+    },
+    {
+      "name": "EPI_OX",
+      "z_bot": 200.0,
+      "z_top": 200.64,
+      "eps_r": 4.1,
+      "tand": 0.002,
+      "sigma": 0.0
+    },
+    {
+      "name": "IMD1_5",
+      "z_bot": 200.64,
+      "z_top": 206.42,
+      "eps_r": 4.1,
+      "tand": 0.002,
+      "sigma": 0.0
+    },
+    {
+      "name": "IMD_TM1",
+      "z_bot": 206.42,
+      "z_top": 211.22,
+      "eps_r": 4.1,
+      "tand": 0.002,
+      "sigma": 0.0
+    },
+    {
+      "name": "IMD_TM2",
+      "z_bot": 211.22,
+      "z_top": 214.22,
+      "eps_r": 4.1,
+      "tand": 0.002,
+      "sigma": 0.0
+    },
+    {
+      "name": "PASS",
+      "z_bot": 214.22,
+      "z_top": 215.72,
+      "eps_r": 6.6,
+      "tand": 0.004,
+      "sigma": 0.0
+    }
+  ],
+  "conductors": {
+    "Metal1": {
+      "name": "Metal1",
+      "z_bot": 200.64,
+      "z_top": 201.06,
+      "sigma": 21600000.0,
+      "r_sheet": null
+    },
+    "Metal2": {
+      "name": "Metal2",
+      "z_bot": 201.6,
+      "z_top": 202.09,
+      "sigma": 23200000.0,
+      "r_sheet": null
+    },
+    "Metal3": {
+      "name": "Metal3",
+      "z_bot": 202.63,
+      "z_top": 203.12,
+      "sigma": 23200000.0,
+      "r_sheet": null
+    },
+    "Metal4": {
+      "name": "Metal4",
+      "z_bot": 203.66,
+      "z_top": 204.15,
+      "sigma": 23200000.0,
+      "r_sheet": null
+    },
+    "Metal5": {
+      "name": "Metal5",
+      "z_bot": 204.69,
+      "z_top": 205.18,
+      "sigma": 23200000.0,
+      "r_sheet": null
+    },
+    "TopMetal1": {
+      "name": "TopMetal1",
+      "z_bot": 206.42,
+      "z_top": 208.42,
+      "sigma": 27800000.0,
+      "r_sheet": null
+    },
+    "TopMetal2": {
+      "name": "TopMetal2",
+      "z_bot": 211.22,
+      "z_top": 214.22,
+      "sigma": 30300000.0,
+      "r_sheet": null
+    }
+  },
+  "vias": [
+    {
+      "name": "TopVia2",
+      "layer1": "TopMetal1",
+      "layer2": "TopMetal2",
+      "r_per_via": 1.1
+    },
+    {
+      "name": "TopVia1",
+      "layer1": "Metal5",
+      "layer2": "TopMetal1",
+      "r_per_via": 2.2
+    },
+    {
+      "name": "Via1",
+      "layer1": "Metal1",
+      "layer2": "Metal2",
+      "r_per_via": 9.0
+    }
+  ]
+}

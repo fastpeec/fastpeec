@@ -1,0 +1,11 @@
+{
+  "conductors": {
+    "8:0": "Metal1",
+    "126:0": "TopMetal1",
+    "134:0": "TopMetal2"
+  },
+  "vias": {
+    "125:0": ["Metal5", "TopMetal1"],
+    "133:0": ["TopMetal1", "TopMetal2"]
+  }
+}

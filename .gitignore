@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+target/
+dist/
+build/
+*.so
+*.pyd
+.pytest_cache/
+*.s1p
+*.s2p
+*.s3p
+*.s4p
+*.gds
+!examples/*.gds
+
+# Internal review, provenance, validation & launch draft docs (not for public repo)
+LAUNCH_*.md
+MUSE_REVIEW_*.md
+PROVENANCE_AUDIT_*.md
+VALIDATION_PLAN_*.md
+
+# Superseded intermediate benchmark artifacts (keep reproducible JSON + v4 figures tracked)
+benchmarks/w3_results_*.json
+benchmarks/w3_lossy_*.json
+benchmarks/fig_sg13g2_benchmarks_20261229.*
+benchmarks/fig_sg13g2_benchmarks_v2_20261229.*
+benchmarks/fig_sg13g2_benchmarks_v3_rust_20261229.*
+benchmarks/W3_REPORT_20261229.md
+benchmarks/W3_REPORT_v2_20261229.md

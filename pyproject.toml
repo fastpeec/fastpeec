@@ -1,0 +1,24 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "fastpeec"
+version = "0.1.0"
+description = "Sub-second 3D surface-panel PEEC EM verification engine for multi-port RF/mmWave passives and AI agents"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.11",
+    "gdstk>=0.9",
+]
+
+[project.scripts]
+fastpeec = "fastpeec.cli:main"
+
+[tool.maturin]
+module-name = "fastpeec._fastpeec_rs"
+python-source = "src"
+features = ["pyo3/extension-module"]
