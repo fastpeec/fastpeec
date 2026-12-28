@@ -16,20 +16,6 @@
 
 ---
 
-## Positioning vs Open-Source EM Tools (Factual Comparison)
-
-Fast-PEEC is designed to sit **upstream** of full-wave tools, not replace them:
-
-| Tool | Formulation | Primary Strength | Trade-offs / Differences vs Fast-PEEC v0.1 | Best Role in Flow |
-|---|---|---|---|---|
-| **Fast-PEEC v0.1** | Quasistatic 3D surface-panel PEEC + exact 2D volumetric bar SIBC + spectral layered Green's function (Rust + Python) | `0.1–0.3 s` multi-port SE `.sNp`, native MCP + JSON diagnostics/trust flags, layered substrate capacitance | Quasistatic only ($D/\lambda \lesssim 0.12$; omits >60 GHz radiation & conductive-Si magnetic eddy in `Lp`); no `.proc`/`.itf` parser yet | **Fast pre-EMX inner loop & AI-agent candidate screening** |
-| **RustEMS** | Full-wave 3D FDTD (pure Rust, openEMS/CSXCAD-compatible goal) | Deeper full-wave FDTD physics in pure Rust | CLI-oriented workflow, heavier FDTD setup/runtime, no MCP agent interface | Full-wave FDTD simulation / verification |
-| **PyPEEC** | 3D voxelized FFT-accelerated quasi-magnetostatic PEEC (Python) | Mature, well-documented solver for inductive/resistive/magnetic 3D structures | Quasi-magnetostatic only — does not model capacitive effects or layered dielectric substrates | Magnetostatic / busbar / power-electronics & inductive PEEC |
-| **gds2palace** (+ AWS Palace) | Full-wave 3D FEM (GDSII + stackup -> Palace FEM) | Full-wave 3D FEM accuracy directly from open-PDK GDSII (including IHP SG13G2) | Full-wave FEM meshing/solve cost makes it unsuitable as a ~100 ms inner loop | **Final open-source full-wave verification / elite arbitration** |
-| **OpenEMS** | Full-wave 3D FDTD (C++ / Python CSXCAD) | General-purpose full-wave 3D FDTD reference | Seconds to tens of seconds per multi-port passive; manual mesh snapping | Full-wave reference / elite arbitration |
-
----
-
 ## Key Benchmark 1: Candidate Ranking Correlation (Spearman $\rho$)
 
 For pre-EMX agent screening, **ranking fidelity** matters more than single-point error alone. We ran two reproducible SG13G2 sweeps against OpenEMS v0.37.0:
