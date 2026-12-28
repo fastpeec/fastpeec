@@ -143,8 +143,9 @@ class TestStage0Analytical(unittest.TestCase):
               f"(DC={r_dc:.3f}, bar_DC={r_dc_exact:.3f}); L_50G={L_hf:.2f} vs Grover={L_grover:.2f} pH, "
               f"Lp_eigmin={res.Lp_eigmin:.2e}")
         self.assertGreaterEqual(res.Lp_eigmin, -1e-18)
-        # High-frequency skin resistance (perimeter-dominated) within 15% (edge crowding raises R slightly above uniform perim)
-        self.assertTrue(0.95 < r_50g / r_50g_skin < 1.35)
+        # Exact DC limit (< 2%) and 2D rectangular-bar corner-crowding skin resistance (~1.35x uniform perim, matching FastHenry)
+        self.assertLess(abs(r_dc - r_dc_exact) / r_dc_exact, 0.02)
+        self.assertTrue(1.20 < r_50g / r_50g_skin < 1.45)
         self.assertLess(abs(L_hf - L_grover) / L_grover, 0.05)
 
     def test_5_microstrip_2port_se_vs_hammerstad_jensen(self):

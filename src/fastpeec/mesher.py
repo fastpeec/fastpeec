@@ -293,6 +293,7 @@ class Mesher:
                                 width_um=sw, thick_um=wall_t,
                                 layer=tr.layer, mode="sibc1",
                                 wx=vx, wy=vy, wz=0.0, tx=0.0, ty=0.0, tz=1.0,
+                                trace_width_um=w, trace_nw=nw, trace_sidewalls=self.cfg.include_sidewalls,
                             ))
                     if self.cfg.include_sidewalls:
                         for sname, soff in (("sideL", -0.5 * w), ("sideR", 0.5 * w)):
@@ -303,6 +304,7 @@ class Mesher:
                                 width_um=t, thick_um=wall_t,
                                 layer=tr.layer, mode="sibc1",
                                 wx=0.0, wy=0.0, wz=1.0, tx=vx, ty=vy, tz=0.0,
+                                trace_width_um=w, trace_nw=nw, trace_sidewalls=self.cfg.include_sidewalls,
                             ))
 
             # Stitch consecutive polyline segments across the mitered corner with a short tie

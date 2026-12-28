@@ -27,6 +27,8 @@ benchmarks/w3_lossy_*.json
 benchmarks/fig_sg13g2_benchmarks_20261229.*
 benchmarks/fig_sg13g2_benchmarks_v2_20261229.*
 benchmarks/fig_sg13g2_benchmarks_v3_rust_20261229.*
+benchmarks/fig_sg13g2_benchmarks_v4_20261229.*
 benchmarks/fig_sg13g2_ranking_spearman_20261229.*
+benchmarks/fig_sg13g2_ranking_spearman_v2_20261229.*
 benchmarks/W3_REPORT_20261229.md
 benchmarks/W3_REPORT_v2_20261229.md

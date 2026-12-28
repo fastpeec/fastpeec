@@ -12,7 +12,7 @@
 - **Native MCP Server + Structured JSON Output**: Zero-dependency stateless MCP JSON-RPC 2.0 stdio server (`python -m fastpeec.mcp_server`), headless CLI (`fastpeec eval`), and Python SDK returning structured metrics + `.sNp` Touchstone files.
 - **Built-In Numerical Diagnostics & Trust Flags**: Every evaluation reports `P_eigmin`, `Lp_eigmin`, `floating_nodes`, `passivity_max` ($\max \sigma(S)$), `reciprocity_max` ($\|S - S^T\|_\infty$), and `electrical_size.quasistatic_warning` ($D/\lambda_{\text{eff}} > 0.12$) so an agent can automatically reject suspect points or trigger full-wave verification. Across our 11-test suite and all SG13G2 benchmarks below, all runs pass `P_eigmin > 0`, `Lp_eigmin >= -1e-24`, `floating_nodes == 0`, `passivity_max <= 1.0`, and `reciprocity_max < 1e-13` (runtime diagnostics verified on our suite, not a universal proof for arbitrary malformed geometries).
 
-> **Critical Caveat on High-Frequency Loss / `Q` Ranking**: On conductive silicon (50 Ω·cm Si) above ~40 GHz, Fast-PEEC v0.1 overestimates `Q` by **`+36%..+50%` at 50–80 GHz** because conductive-Si magnetic eddy currents are not yet modeled in `Lp`. **Loss/`Q` ranking on high-frequency conductive Si cannot be fully trusted — elite candidates must always be arbitrated by EMX or a full-wave solver.**
+> **Caveat on High-Frequency Loss / `Q` Ranking**: Fast-PEEC uses an exact cosine-graded 2D volumetric rectangular-bar SIBC (matching exact 320-filament FastHenry within `<1%` across DC–100 GHz), bringing SG13G2 lossy inductor `Q` to **`-3.5%..-8.9%` at 10–30 GHz and `+8.1%` at 50 GHz** vs OpenEMS (`+9.2%` median across 9 inductors @ 50 GHz). However, at **70–80 GHz** (`+21%..+25%` vs OpenEMS 2D conducting sheet), quasistatic PEEC still omits full-wave radiation (`~0.17 Ω` on large `R=36 µm` coils near $D/\lambda \approx 0.11$), which can flip `#1` between close elites (`L09` vs `L06`). **High-frequency loss/`Q` ranking (>50 GHz) cannot be fully trusted alone — elite candidates must always be arbitrated by EMX or a full-wave solver.**
 
 ---
 
@@ -22,7 +22,7 @@ Fast-PEEC is designed to sit **upstream** of full-wave tools, not replace them:
 
 | Tool | Formulation | Primary Strength | Trade-offs / Differences vs Fast-PEEC v0.1 | Best Role in Flow |
 |---|---|---|---|---|
-| **Fast-PEEC v0.1** | Quasistatic 3D surface-panel PEEC + spectral layered Green's function (Rust + Python) | `0.1–0.3 s` multi-port SE `.sNp`, native MCP + JSON diagnostics/trust flags, layered substrate capacitance | Quasistatic only ($D/\lambda \lesssim 0.12$); no Si magnetic eddy loss in `Lp` yet (`Q` optimistic >40 GHz); no `.proc`/`.itf` parser yet | **Fast pre-EMX inner loop & AI-agent candidate screening** |
+| **Fast-PEEC v0.1** | Quasistatic 3D surface-panel PEEC + exact 2D volumetric bar SIBC + spectral layered Green's function (Rust + Python) | `0.1–0.3 s` multi-port SE `.sNp`, native MCP + JSON diagnostics/trust flags, layered substrate capacitance | Quasistatic only ($D/\lambda \lesssim 0.12$; omits >60 GHz radiation & conductive-Si magnetic eddy in `Lp`); no `.proc`/`.itf` parser yet | **Fast pre-EMX inner loop & AI-agent candidate screening** |
 | **RustEMS** | Full-wave 3D FDTD (pure Rust, openEMS/CSXCAD-compatible goal) | Deeper full-wave FDTD physics in pure Rust | CLI-oriented workflow, heavier FDTD setup/runtime, no MCP agent interface | Full-wave FDTD simulation / verification |
 | **PyPEEC** | 3D voxelized FFT-accelerated quasi-magnetostatic PEEC (Python) | Mature, well-documented solver for inductive/resistive/magnetic 3D structures | Quasi-magnetostatic only — does not model capacitive effects or layered dielectric substrates | Magnetostatic / busbar / power-electronics & inductive PEEC |
 | **gds2palace** (+ AWS Palace) | Full-wave 3D FEM (GDSII + stackup -> Palace FEM) | Full-wave 3D FEM accuracy directly from open-PDK GDSII (including IHP SG13G2) | Full-wave FEM meshing/solve cost makes it unsuitable as a ~100 ms inner loop | **Final open-source full-wave verification / elite arbitration** |
@@ -36,7 +36,7 @@ For pre-EMX agent screening, **ranking fidelity** matters more than single-point
 1. **N=12 4-Port Stacked Transformers @ 50 GHz (PEC metal)**: varying radius `R ∈ [20, 32] µm`, radial offset `dr ∈ [0, 6] µm`, and widths `wp, ws ∈ [2, 7] µm` so `Lp`, `|k|`, and `|Sdd21|` vary independently ([`bench_ranking_spearman.py`](benchmarks/bench_ranking_spearman.py), [`w3_ranking_spearman_20261229.json`](benchmarks/w3_ranking_spearman_20261229.json)).
 2. **N=9 Lossy Conductive-Si Inductors (10/30/50/70 GHz)**: `TopMetal1` (`σ=2.78e7 S/m, t=2 µm`) over 50 Ω·cm conductive Si across `R ∈ {20, 28, 36} µm × w ∈ {3, 6, 10} µm` vs OpenEMS `AddConductingSheet` ([`bench_lossy_q_ranking.py`](benchmarks/bench_lossy_q_ranking.py), [`w3_lossy_q_ranking_20261229.json`](benchmarks/w3_lossy_q_ranking_20261229.json)).
 
-![Fast-PEEC v0.1 vs OpenEMS Candidate Ranking Correlation](benchmarks/fig_sg13g2_ranking_spearman_v2_20261229.png)
+![Fast-PEEC v0.1 vs OpenEMS Candidate Ranking Correlation](benchmarks/fig_sg13g2_ranking_spearman_v3_20261229.png)
 
 ### 1A. Reactive, Coupling & Transmission Screening (N=12 SG13G2 4-Port TFs @ 50 GHz, PEC)
 | Metric | Spearman $\rho$ ($p$-value) | Kendall $\tau$ | Top-3 Overlap | OpenEMS #1 Inside PEEC Top-3? |
@@ -48,34 +48,34 @@ For pre-EMX agent screening, **ranking fidelity** matters more than single-point
 
 - **12-candidate sweep wall time**: Fast-PEEC **`1.11 s`** (`93 ms/eval` warm avg) vs OpenEMS **`201.8 s`** (**`181×` faster**).
 
-### 1B. Lossy Conductive-Si `Q` & `L` Screening Audit (N=9 SG13G2 Inductors, `R×w`)
-| Freq | `Q` Spearman $\rho$ ($p$) | `Q` Top-3 Overlap | OE #1 in PEEC Top-3? | Absolute `Q` Error Range | `L` Spearman $\rho$ |
+### 1B. Lossy Conductive-Si `Q` & `L` Screening Audit (N=9 SG13G2 Inductors, `R×w`, Exact 2D Bar SIBC)
+| Freq | `Q` Spearman $\rho$ ($p$) | `Q` Top-3 Overlap | OE #1 in PEEC Top-3? | Median `Q` Err [Min, Max] vs OE 2D Sheet | `L` Spearman $\rho$ |
 |---|---:|---:|:---:|---:|---:|
-| **10 GHz** | `+0.9833` (`1.9e-6`) | `3 / 3` | **Yes (`L09`)** | `-2.8% .. +38.8%` | `+0.9833` |
-| **30 GHz** | `+0.9500` (`8.8e-5`) | `3 / 3` | **Yes (`L09`)** | `+11.0% .. +34.5%` | `+0.9833` |
-| **50 GHz** | `+0.9667` (`2.2e-5`) | `3 / 3` | **Yes (`L09`)** | **`+23.5% .. +69.6%`** | `+1.0000` |
-| **70 GHz** | `+0.9167` (`5.1e-4`) | **`2 / 3`** | **Yes (`L06`, but PEEC ranks `L09` #1)** | **`+30.9% .. +84.8%`** | `+1.0000` |
+| **10 GHz** | `+0.9833` (`1.9e-6`) | `3 / 3` | **Yes (`L09`)** | **`+3.2%`** `[-5.4%, +20.7%]` | `+0.9833` |
+| **30 GHz** | `+0.9667` (`2.2e-5`) | `3 / 3` | **Yes (`L09`)** | **`-6.0%`** `[-11.8%, +3.1%]` | `+0.9833` |
+| **50 GHz** | `+0.9833` (`1.9e-6`) | `3 / 3` | **Yes (`L09`)** | **`+9.2%`** `[-0.7%, +19.9%]` | `+1.0000` |
+| **70 GHz** | `+0.9333` (`2.4e-4`) | **`2 / 3`** | **Yes (`L06`, but PEEC ranks `L09` #1)** | **`+21.3%`** `[+8.2%, +36.3%]` | `+1.0000` |
 
-- **9-candidate sweep wall time**: Fast-PEEC **`0.27 s`** (`30 ms/eval`) vs OpenEMS **`101.7 s`** (**`374×` faster**).
-- **What this proves about high-frequency loss**: Fast-PEEC still keeps the true OpenEMS `#1` inside its Top-3 across all 4 frequencies, **but at 70 GHz OpenEMS's `#1` shifts from the large `R=36 µm` coil (`L09`) to `R=28 µm` (`L06`)** because real conductive-Si eddy loss penalizes large-area loops much harder — a `#1` flip Fast-PEEC misses while overestimating absolute `Q` by `+31%..+85%`. **This empirically confirms why high-frequency conductive-Si loss/`Q` ranking cannot be fully trusted and Top-K elites must be arbitrated on EMX / full-wave EM.**
+- **9-candidate sweep wall time**: Fast-PEEC **`0.24 s`** (`27 ms/eval`) vs OpenEMS **`101.7 s`** (**`420×` faster**).
+- **What this proves about high-frequency loss**: Replacing 1D planar SIBC with an exact 16×8 cosine-graded 2D volumetric rectangular-bar SIBC (matching 320-filament FastHenry to `<1%`) slashes the 50 GHz median `Q` error down to **`+9.2%`** (`Top-3 3/3`, $\rho = 0.9833$). At **70 GHz**, however, OpenEMS's `#1` flips from `R=36 µm` (`L09`) to `R=28 µm` (`L06`) due to full-wave radiation (`~0.17 Ω` on `L09` near $D/\lambda \approx 0.11$) + 2D conducting-sheet edge singularity — `L06` still lands inside Fast-PEEC's Top-3, empirically confirming why high-frequency loss/`Q` elites must be arbitrated on EMX / full-wave EM.
 
 ---
 
 ## Key Benchmark 2: Single-Point Accuracy, Cold vs Warm Timing & Lossy `Q` Audit
 
-All plots and tables below are generated directly from [`benchmarks/w3_benchmark_reproducible_20261229.json`](benchmarks/w3_benchmark_reproducible_20261229.json) via [`benchmarks/run_reproducible_benchmarks.py`](benchmarks/run_reproducible_benchmarks.py) and [`benchmarks/plot_reproducible_v4.py`](benchmarks/plot_reproducible_v4.py).
+All plots and tables below are generated directly from [`benchmarks/w3_benchmark_reproducible_20261229.json`](benchmarks/w3_benchmark_reproducible_20261229.json) via [`benchmarks/run_reproducible_benchmarks.py`](benchmarks/run_reproducible_benchmarks.py) and [`benchmarks/plot_reproducible_v5.py`](benchmarks/plot_reproducible_v5.py).
 
 - **Hardware & Threading**: `Intel(R) Core(TM) i7-14700` (14C / 28T), Python 3.12.16, Rust `PyO3 + rayon` core, `OPENBLAS_NUM_THREADS=1` (auto-guarded on import in `src/fastpeec/__init__.py` across Conda and PyPI `libscipy_openblas*`).
 - **Timing Definitions**: **Cold (`N=5` median)** = fresh `Solver(stackup)` + `Mesher.build()` + spectral Green's table + assembly + solve; **Warm (`N=5` median)** = reused `Solver(stackup)` (cached stackup Green's table for an agent sweep) + `Mesher.build()` + assembly + solve.
 
-![Fast-PEEC v0.1 vs OpenEMS v0.37.0 Reproducible Benchmarks](benchmarks/fig_sg13g2_benchmarks_v4_20261229.png)
+![Fast-PEEC v0.1 vs OpenEMS v0.37.0 Reproducible Benchmarks](benchmarks/fig_sg13g2_benchmarks_v5_20261229.png)
 
 | Benchmark (IHP SG13G2) | Fast-PEEC Cold (med, N=5) | Fast-PEEC Warm (med, N=5) | OpenEMS v0.37.0 | Cold / Warm Speedup | Accuracy vs OpenEMS |
 |---|---:|---:|---:|---:|---|
 | 2-Port Inductor (`w=2/5/10 µm`, 4 freqs) | **53.7–80.7 ms** | **14.6–40.1 ms** | 5.15–7.07 s | **78–114× / 156–353×** | `L_diff@50G`: `-0.6%..+2.5%`; `L_se@50G`: `-1.1%..+2.0%` |
 | 4-Port Stacked TF (`w=2/4/8 µm`, 4 freqs) | **189.6–285.9 ms** | **102.5–188.7 ms** | 8.20–12.06 s | **32–64× / 49–118×** | `Lp`: `-4.0%..+1.1%`; `Ls`: `+4.2%..+4.7%`; `|Δk|`: `0.008–0.026` |
 | 3-Port Balun (`10–80 GHz`, 36-pt AFS, 7 solves) | **291.6 ms** | **219.7 ms** | 10.76 s | **37× / 49×** | `|Sdd21|` within `0.07–0.50 dB`; phase imb within `1.0°` |
-| **Lossy Inductor (`TM1 w=10 µm`, 36-pt AFS)** | **94.3 ms** | **58.3 ms** | 9.51 s | **101× / 163×** | `L`: `-7%..-8%` (3D bar vs 2D sheet); **`Q` @10/30/50/80 GHz: `+10.3% / +16.2% / +35.7% / +50.0%`** *(arbitrate elite on full-wave!)* |
+| **Lossy Inductor (`TM1 w=10 µm`, 36-pt AFS)** | **97.4 ms** | **56.8 ms** | 9.51 s | **98× / 167×** | `L`: `-6%..-10%` (3D bar vs 2D sheet); **`Q` @10/30/50/80 GHz: `-3.5% / -8.9% / +8.1% / +24.7%`** *(arbitrate >50 GHz elites on full-wave!)* |
 
 ### OpenEMS Convergence Audit (SG13G2 Inductor `w=5 µm`, N=3 medians)
 
@@ -92,7 +92,7 @@ On high-core-count CPUs (28 logical threads), leaving `OPENBLAS_NUM_THREADS` uns
 
 ## Known Limitations (v0.1)
 1. **Quasistatic PEEC (no retardation $e^{-jkR}$)**: Degrades above $D/\lambda_{\text{eff}} \gtrsim 0.12$; every solve emits `electrical_size.quasistatic_warning`.
-2. **No Conductive-Si Magnetic Eddy Loss in `Lp`**: Causes `Q` overestimation of `+36%..+50%` at 50–80 GHz on conductive Si. **Do not trust v0.1 alone for high-frequency loss/`Q` ranking — arbitrate elite candidates on EMX / full-wave EM.**
+2. **High-Frequency Radiation & Substrate Magnetic Eddy Loss (>50–60 GHz)**: While the exact 2D volumetric rectangular-bar SIBC fixes conductor skin/corner crowding (`Q` median `+9.2%` @ 50 GHz vs OpenEMS), quasistatic `Lp` omits full-wave radiation (`~0.17 Ω` on `R=36 µm` coils @ 70 GHz) and magnetic eddy currents on low-resistivity Si (`< 10 Ω·cm`). **Do not trust v0.1 alone for >50 GHz loss/`Q` ranking — arbitrate elite candidates on EMX / full-wave EM.**
 3. **No Foundry Stackup Parsers Yet**: No `.proc`, `.itf`, or `.ltd` parser in v0.1; stackups use JSON (`examples/example_stackup.json`) or presets (`sg13g2`, `microstrip`).
 4. **GDSII Importer Constraints**: Manhattan and 45° polygons (`gdstk`) with manual JSON layer map (`examples/example_layer_map.json`) and explicit GDS port text labels (`P1` / `P1:ref`). No curved polygons or dummy fill yet.
 5. **Packaging & CI**: Prebuilt wheels are automated via GitHub Actions ([`.github/workflows/ci_and_release.yml`](.github/workflows/ci_and_release.yml)) for **Linux x86_64 (Py3.10–3.13)**, **macOS arm64 (Py3.11–3.12)**, and **Windows x64 (Py3.11–3.12)** on `v*` release tags (locally verified on Linux x86_64 Py3.12; macOS/Windows wheels and [`Dockerfile`](Dockerfile) build/smoke-test are verified by CI on GitHub runners). Pure-Python fallback works automatically if the Rust extension is absent (~1.7–2.5× slower).

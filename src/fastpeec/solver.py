@@ -9,7 +9,7 @@ import numpy as np
 
 from .green import LayeredGE
 from .interp import adaptive_frequency_sample
-from .kernels import build_Lp, build_P, panel_z_planes_um, sibc_impedance
+from .kernels import build_Lp, build_P, panel_z_planes_um, rect_bar_wall_zs, sibc_impedance
 from .mesher import Mesh
 from .stackup import Stackup
 
@@ -65,6 +65,8 @@ class Solver:
         self.near_ratio_p = near_ratio_p
         self.near_ratio_lp = near_ratio_lp
         self._ge_cache: Dict[Tuple[tuple, float], LayeredGE] = {}
+        self._bar2d_geom_cache: dict = {}
+        self._bar_zs_cache: Dict[Tuple, complex] = {}
 
     def _has_freq_dep_diel(self) -> bool:
         return any(d.sigma > 0.0 for d in self.stackup.dielectrics)
@@ -97,8 +99,24 @@ class Solver:
             if fil.mode == "sheet":
                 z[j] = cond.r_sheet * (L_m / w_m)
             elif fil.mode == "sibc1":
-                # Use filament's exact effective wall thickness (2 * fil.thick_um)
-                zs = sibc_impedance(cond.sigma, 2.0 * fil.thick_um * 1e-6, freq_hz, dual_face=False)
+                if fil.trace_width_um > 0.0:
+                    bkey = (
+                        fil.layer,
+                        round(fil.trace_width_um, 3),
+                        fil.trace_nw,
+                        fil.trace_sidewalls,
+                        round(freq_hz, 1),
+                    )
+                    zs = self._bar_zs_cache.get(bkey)
+                    if zs is None:
+                        zs = rect_bar_wall_zs(
+                            fil.trace_width_um, cond.thickness, fil.trace_nw,
+                            cond.sigma, freq_hz, include_sidewalls=fil.trace_sidewalls,
+                            geom_cache=self._bar2d_geom_cache,
+                        )
+                        self._bar_zs_cache[bkey] = zs
+                else:
+                    zs = sibc_impedance(cond.sigma, 2.0 * fil.thick_um * 1e-6, freq_hz, dual_face=False)
                 z[j] = zs * (L_m / w_m)
             elif fil.mode == "sibc2":
                 z[j] = zs2_cache[fil.layer] * (L_m / w_m)
