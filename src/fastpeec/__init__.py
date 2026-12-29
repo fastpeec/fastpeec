@@ -49,7 +49,7 @@ from .metrics import (
 from .gds_import import export_layout_to_gds, load_gds
 from .solver import Solver, SolveResult
 
-__version__ = "0.1.3"
+__version__ = "0.1.4"
 
 __all__ = [
     "__version__",

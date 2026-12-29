@@ -116,13 +116,13 @@ pip install fastpeec
 ### Option B: Prebuilt Wheel from GitHub Releases
 Download the `.whl` matching your OS/Python version from [GitHub Releases](https://github.com/fastpeec/fastpeec/releases):
 ```bash
-pip install fastpeec-0.1.3-*.whl
+pip install fastpeec-0.1.4-*.whl
 ```
 
 ### Option C: Docker (Zero Local Rust/Python Setup — CI-Verified on `ubuntu-latest`)
 ```bash
-docker build -t fastpeec:0.1.3 .
-docker run --rm fastpeec:0.1.3 fastpeec demo
+docker build -t fastpeec:0.1.4 .
+docker run --rm fastpeec:0.1.4 fastpeec demo
 ```
 
 ### Option D: Build From Source (Requires Rust `cargo` + `maturin`)
@@ -172,21 +172,24 @@ Fast-PEEC runs **100% locally** on your machine (CLI, Python SDK, or local stdio
 ---
 
 ## Citation
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25764536.svg)](https://doi.org/10.5281/zenodo.25764536)
 If Fast-PEEC helps pre-screen passive candidates in your research, you can cite it via GitHub's **"Cite this repository"** button ([`CITATION.cff`](CITATION.cff)) or the BibTeX entry below:
 
 ```bibtex
 @software{fastpeec2026,
   author       = {{Fast-PEEC Authors}},
   title        = {{Fast-PEEC}: Sub-Second Quasistatic 3D PEEC Screener for Pre-EMX RF/mmWave Passive Optimization},
-  version      = {0.1.3},
+  version      = {0.1.4},
   year         = {2026},
   url          = {https://github.com/fastpeec/fastpeec},
+  doi          = {10.5281/zenodo.25764536},
   note         = {Open-source pre-EMX screening tool (AGPL-3.0-only)}
 }
 ```
 
 **Suggested drop-in Methods sentence (pre-screening + full-wave sign-off):**
-> *Initial passive candidate geometries were pre-screened using Fast-PEEC v0.1.3 [X] (a quasistatic 3D PEEC solver with layered Green's functions), and top-ranked candidates were subsequently verified and signed off using full-wave electromagnetic simulation (EMX / HFSS / Palace).*
+> *Initial passive candidate geometries were pre-screened using Fast-PEEC v0.1.4 [X] (a quasistatic 3D PEEC solver with layered Green's functions), and top-ranked candidates were subsequently verified and signed off using full-wave electromagnetic simulation (EMX / HFSS / Palace).*
 
 ---
 

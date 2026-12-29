@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "fastpeec"
-version = "0.1.3"
+version = "0.1.4"
 description = "Sub-second 3D surface-panel PEEC EM screener for pre-EMX RF/mmWave passives and AI-agent loops"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -15,7 +15,7 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: GNU Affero General Public License v3 (AGPLv3)",
+    "License :: OSI Approved :: GNU Affero General Public License v3",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",

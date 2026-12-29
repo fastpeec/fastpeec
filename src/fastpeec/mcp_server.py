@@ -25,7 +25,7 @@ from .metrics import (
 from .solver import Solver
 from .stackup import Stackup
 
-SERVER_INFO = {"name": "fastpeec-em-verifier", "version": "0.1.3"}
+SERVER_INFO = {"name": "fastpeec-em-verifier", "version": "0.1.4"}
 
 TOOLS = [
     {

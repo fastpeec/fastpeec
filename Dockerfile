@@ -2,9 +2,9 @@
 # Builds the Rust (PyO3 + rayon) wheel once and installs it into a slim Python 3.12 runtime
 # with zero Rust toolchain required at runtime.
 #
-# Build:  docker build -t fastpeec:0.1.3 .
-# Test:   docker run --rm fastpeec:0.1.3 python tests/test_stage0_analytical.py
-# CLI:    docker run --rm -v "$PWD:/work" fastpeec:0.1.3 \
+# Build:  docker build -t fastpeec:0.1.4 .
+# Test:   docker run --rm fastpeec:0.1.4 python tests/test_stage0_analytical.py
+# CLI:    docker run --rm -v "$PWD:/work" fastpeec:0.1.4 \
 #           fastpeec eval --stackup sg13g2 --layout examples/example_layout.json --out /work/out.s4p
 
 FROM python:3.12-slim AS builder
