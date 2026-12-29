@@ -84,6 +84,7 @@ jobs:
           "$PY" tests/test_gds_stress.py
           "$CLI" eval --stackup examples/example_stackup.json --layout examples/example_layout.json --fstart 10 --fstop 80 --npts 15 --out ci_tf.s4p > /dev/null
           "$CLI" eval --stackup sg13g2 --gds examples/example_inductor_sg13g2.gds --layer-map examples/example_layer_map.json --fstart 10 --fstop 80 --npts 15 --out ci_ind.s2p > /dev/null
+          "$CLI" demo
           "$PY" examples/demo_30s_mcp_agent.py
 
       - name: Upload wheel artifact
@@ -120,6 +121,7 @@ jobs:
           docker run --rm fastpeec:ci python tests/test_w2_features.py
           docker run --rm fastpeec:ci python tests/test_gds_stress.py
           docker run --rm fastpeec:ci fastpeec eval --stackup examples/example_stackup.json --layout examples/example_layout.json --fstart 10 --fstop 80 --npts 15 --out /tmp/out.s4p > /dev/null
+          docker run --rm fastpeec:ci fastpeec demo
           docker run --rm fastpeec:ci python examples/demo_30s_mcp_agent.py
 
   release:
@@ -127,6 +129,8 @@ jobs:
     needs: [build-wheels, sdist, docker-verify]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
     steps:
       - name: Download all built wheels and sdist
         uses: actions/download-artifact@v4
@@ -138,3 +142,21 @@ jobs:
         with:
           files: release_assets/*
           generate_release_notes: true
+
+  publish-pypi:
+    name: Publish Wheels & sdist to PyPI (OIDC Trusted Publishing)
+    needs: [build-wheels, sdist, docker-verify]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      id-token: write
+    steps:
+      - name: Download all built wheels and sdist
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: List distribution artifacts
+        run: ls -la dist/
+      - name: Publish to PyPI via OIDC Trusted Publisher
+        uses: pypa/gh-action-pypi-publish@release/v1

@@ -22,7 +22,7 @@ For pre-EMX agent screening, **ranking fidelity** matters more than single-point
 1. **N=12 4-Port Stacked Transformers @ 50 GHz (PEC metal)**: varying radius `R ∈ [20, 32] µm`, radial offset `dr ∈ [0, 6] µm`, and widths `wp, ws ∈ [2, 7] µm` so `Lp`, `|k|`, and `|Sdd21|` vary independently ([`bench_ranking_spearman.py`](benchmarks/bench_ranking_spearman.py), [`w3_ranking_spearman_20261229.json`](benchmarks/w3_ranking_spearman_20261229.json)).
 2. **N=9 Lossy Conductive-Si Inductors (10/30/50/70 GHz)**: `TopMetal1` (`σ=2.78e7 S/m, t=2 µm`) over 50 Ω·cm conductive Si across `R ∈ {20, 28, 36} µm × w ∈ {3, 6, 10} µm` vs OpenEMS `AddConductingSheet` ([`bench_lossy_q_ranking.py`](benchmarks/bench_lossy_q_ranking.py), [`w3_lossy_q_ranking_20261229.json`](benchmarks/w3_lossy_q_ranking_20261229.json)).
 
-![Fast-PEEC v0.1 vs OpenEMS Candidate Ranking Correlation](benchmarks/fig_sg13g2_ranking_spearman_v4_20261229.png)
+![Fast-PEEC v0.1 vs OpenEMS Candidate Ranking Correlation](https://raw.githubusercontent.com/fastpeec/fastpeec/main/benchmarks/fig_sg13g2_ranking_spearman_v4_20261229.png)
 
 ### 1A. Reactive, Coupling & Transmission Screening (N=12 SG13G2 4-Port TFs @ 50 GHz, PEC)
 | Metric | Spearman $\rho$ ($p$-value) | Kendall $\tau$ | Top-3 Overlap | OpenEMS #1 Inside PEEC Top-3? |
@@ -49,7 +49,7 @@ For pre-EMX agent screening, **ranking fidelity** matters more than single-point
 
 In AWS Palace v0.20.0 (`Order=1`, MUMPS, [`bench_palace_3d_sg13g2.py`](benchmarks/bench_palace_3d_sg13g2.py), [`w3_palace_3d_sg13g2_20261229.json`](benchmarks/w3_palace_3d_sg13g2_20261229.json)), the exact 3D `TopMetal1` (`t=2.0 µm`) and `Metal1` (`t=0.42 µm`) volumes are cut out of the dielectric stack with 1-sided SIBC on all 6 faces, conductive 50 Ω·cm Si (`σ=2.0 S/m`), oxide/passivation $\tan\delta$, and full-wave radiation.
 
-![Fast-PEEC v0.1 vs AWS Palace v0.20.0 3D Thick-Metal FEM](benchmarks/fig_sg13g2_palace_3d_20261229.png)
+![Fast-PEEC v0.1 vs AWS Palace v0.20.0 3D Thick-Metal FEM](https://raw.githubusercontent.com/fastpeec/fastpeec/main/benchmarks/fig_sg13g2_palace_3d_20261229.png)
 
 | N=9 Lossy SG13G2 vs AWS Palace 3D FEM | `Q` Spearman $\rho$ | `Q` Top-3 Overlap | Palace #1 (`L09`) Match? | Median `Q` Err [Min, Max] | `L` Spearman $\rho$ | Median `L` Err [Min, Max] |
 |---|---:|:---:|:---:|---:|---:|---:|
@@ -73,7 +73,7 @@ All plots and tables below are generated directly from [`benchmarks/w3_benchmark
 - **Hardware & Threading**: `Intel(R) Core(TM) i7-14700` (14C / 28T), Python 3.12.16, Rust `PyO3 + rayon` core, `OPENBLAS_NUM_THREADS=1` (auto-guarded on import in `src/fastpeec/__init__.py` across Conda and PyPI `libscipy_openblas*`).
 - **Timing Definitions**: **Cold (`N=5` median)** = fresh `Solver(stackup)` + `Mesher.build()` + spectral Green's tables (`GE`/`GA`) + assembly + solve; **Warm (`N=5` median)** = reused `Solver(stackup)` (cached stackup Green's tables for an agent sweep) + `Mesher.build()` + assembly + solve.
 
-![Fast-PEEC v0.1 vs OpenEMS v0.37.0 Reproducible Benchmarks](benchmarks/fig_sg13g2_benchmarks_v6_20261229.png)
+![Fast-PEEC v0.1 vs OpenEMS v0.37.0 Reproducible Benchmarks](https://raw.githubusercontent.com/fastpeec/fastpeec/main/benchmarks/fig_sg13g2_benchmarks_v6_20261229.png)
 
 | Benchmark (IHP SG13G2) | Fast-PEEC Cold (med, N=5) | Fast-PEEC Warm (med, N=5) | OpenEMS v0.37.0 | Cold / Warm Speedup | Accuracy vs OpenEMS |
 |---|---:|---:|---:|---:|---|
@@ -106,20 +106,26 @@ On high-core-count CPUs (28 logical threads), leaving `OPENBLAS_NUM_THREADS` uns
 
 ## Install
 
-### Option A: Prebuilt Wheel (No Rust Required)
-Download the wheel matching your OS/Python version from [GitHub Releases](https://github.com/fastpeec/fastpeec/releases) (**Linux x86_64 Py3.10–3.13** and **Windows x64 Py3.11–3.12**):
+### Option A: PyPI (Recommended — No Rust Required)
+Prebuilt wheels are published on PyPI for **Linux x86_64 (Py3.10–3.13)** and **Windows x64 (Py3.11–3.12)**, plus source tarball (`sdist`):
 ```bash
-pip install fastpeec-0.1.2-*.whl
+pip install fastpeec
 ```
 *(Automatically installs `numpy`, `scipy`, and `gdstk`.)*
 
-### Option B: Docker (Zero Local Rust/Python Setup — CI-Verified on `ubuntu-latest`)
+### Option B: Prebuilt Wheel from GitHub Releases
+Download the `.whl` matching your OS/Python version from [GitHub Releases](https://github.com/fastpeec/fastpeec/releases):
 ```bash
-docker build -t fastpeec:0.1.2 .
-docker run --rm fastpeec:0.1.2 python examples/demo_30s_mcp_agent.py
+pip install fastpeec-0.1.3-*.whl
 ```
 
-### Option C: Build From Source (Requires Rust `cargo` + `maturin`)
+### Option C: Docker (Zero Local Rust/Python Setup — CI-Verified on `ubuntu-latest`)
+```bash
+docker build -t fastpeec:0.1.3 .
+docker run --rm fastpeec:0.1.3 fastpeec demo
+```
+
+### Option D: Build From Source (Requires Rust `cargo` + `maturin`)
 ```bash
 pip install "maturin>=1.7,<2.0"
 maturin build --release
@@ -131,22 +137,20 @@ pip install target/wheels/fastpeec-*.whl
 ## Quick Start (Verified End-to-End Commands)
 
 ```bash
-# 1. 30-second Pre-EMX AI-Agent MCP screening demo (27 SG13G2 4-port TFs -> Top-3 elite shortlist)
-python examples/demo_30s_mcp_agent.py
+# 1. Instant 27-TF SG13G2 MCP screening demo (works right after `pip install fastpeec`, no repo clone needed!)
+fastpeec demo
 
-# 2. Run regression & GDS stress test suites (12 tests total)
-python tests/test_stage0_analytical.py
-python tests/test_w2_features.py
-python tests/test_gds_stress.py
+# 2. Start stateless MCP stdio server directly (for Claude / Cursor / custom agents)
+python -m fastpeec.mcp_server
 
-# 3. Headless CLI: JSON stackup + 4-port transformer JSON -> Touchstone .s4p + diagnostics JSON
+# 3. Headless CLI (from repo clone): JSON stackup + 4-port transformer JSON -> Touchstone .s4p + diagnostics JSON
 fastpeec eval \
   --stackup examples/example_stackup.json \
   --layout examples/example_layout.json \
   --fstart 10 --fstop 80 --npts 15 \
   --out /tmp/tf_sg13g2.s4p
 
-# 4. Headless CLI: GDSII + manual layer map -> Touchstone .s2p + diagnostics JSON
+# 4. Headless CLI (from repo clone): GDSII + manual layer map -> Touchstone .s2p + diagnostics JSON
 fastpeec eval \
   --stackup sg13g2 \
   --gds examples/example_inductor_sg13g2.gds \
@@ -154,8 +158,10 @@ fastpeec eval \
   --fstart 10 --fstop 80 --npts 15 \
   --out /tmp/ind_sg13g2.s2p
 
-# 5. Start stateless MCP stdio server directly (for Claude / Cursor / custom agents)
-python -m fastpeec.mcp_server
+# 5. Run regression & GDS stress test suites (from repo clone, 12 tests total)
+python tests/test_stage0_analytical.py
+python tests/test_w2_features.py
+python tests/test_gds_stress.py
 ```
 
 ---
@@ -172,7 +178,7 @@ If Fast-PEEC helps pre-screen passive candidates in your research, you can cite 
 @software{fastpeec2026,
   author       = {{Fast-PEEC Authors}},
   title        = {{Fast-PEEC}: Sub-Second Quasistatic 3D PEEC Screener for Pre-EMX RF/mmWave Passive Optimization},
-  version      = {0.1.2},
+  version      = {0.1.3},
   year         = {2026},
   url          = {https://github.com/fastpeec/fastpeec},
   note         = {Open-source pre-EMX screening tool (AGPL-3.0-only)}
@@ -180,7 +186,7 @@ If Fast-PEEC helps pre-screen passive candidates in your research, you can cite 
 ```
 
 **Suggested drop-in Methods sentence (pre-screening + full-wave sign-off):**
-> *Initial passive candidate geometries were pre-screened using Fast-PEEC v0.1 [X] (a quasistatic 3D PEEC solver with layered Green's functions), and top-ranked candidates were subsequently verified and signed off using full-wave electromagnetic simulation (EMX / HFSS / Palace).*
+> *Initial passive candidate geometries were pre-screened using Fast-PEEC v0.1.3 [X] (a quasistatic 3D PEEC solver with layered Green's functions), and top-ranked candidates were subsequently verified and signed off using full-wave electromagnetic simulation (EMX / HFSS / Palace).*
 
 ---
 

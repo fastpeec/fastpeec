@@ -49,7 +49,10 @@ from .metrics import (
 from .gds_import import export_layout_to_gds, load_gds
 from .solver import Solver, SolveResult
 
+__version__ = "0.1.3"
+
 __all__ = [
+    "__version__",
     "DielectricLayer", "ConductorLayer", "ViaSpec", "Stackup",
     "LayeredGE",
     "Panel", "Filament", "build_P", "build_Lp", "panel_z_planes_um", "sibc_impedance",
