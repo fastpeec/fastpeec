@@ -173,8 +173,8 @@ Fast-PEEC runs **100% locally** on your machine (CLI, Python SDK, or local stdio
 
 ## Citation
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25764536.svg)](https://doi.org/10.5281/zenodo.25764536)
-If Fast-PEEC helps pre-screen passive candidates in your research, you can cite it via GitHub's **"Cite this repository"** button ([`CITATION.cff`](CITATION.cff)) or the BibTeX entry below:
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25764535.svg)](https://doi.org/10.5281/zenodo.25764535)
+If Fast-PEEC helps pre-screen passive candidates in your research, you can cite it via GitHub's **"Cite this repository"** button ([`CITATION.cff`](CITATION.cff)), Zenodo (all versions: [`10.5281/zenodo.25764535`](https://doi.org/10.5281/zenodo.25764535), v0.1.4: [`10.5281/zenodo.25764670`](https://doi.org/10.5281/zenodo.25764670)), or the BibTeX entry below:
 
 ```bibtex
 @software{fastpeec2026,
@@ -182,8 +182,9 @@ If Fast-PEEC helps pre-screen passive candidates in your research, you can cite 
   title        = {{Fast-PEEC}: Sub-Second Quasistatic 3D PEEC Screener for Pre-EMX RF/mmWave Passive Optimization},
   version      = {0.1.4},
   year         = {2026},
+  publisher    = {Zenodo},
   url          = {https://github.com/fastpeec/fastpeec},
-  doi          = {10.5281/zenodo.25764536},
+  doi          = {10.5281/zenodo.25764535},
   note         = {Open-source pre-EMX screening tool (AGPL-3.0-only)}
 }
 ```
