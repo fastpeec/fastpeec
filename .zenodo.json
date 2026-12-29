@@ -1,0 +1,30 @@
+{
+  "title": "Fast-PEEC: Sub-Second Quasistatic 3D PEEC Screener for Pre-EMX RF/mmWave Passive Optimization",
+  "upload_type": "software",
+  "description": "Sub-second Rust/Python 3D surface-panel PEEC EM screening engine with spectral layered Green's functions (electrostatic + Sommerfeld TE substrate eddy currents), 2D rectangular-bar SIBC, multi-port .sNp extraction, built-in numerical trust flags, and a stateless MCP server for pre-EMX AI-agent and sweep workflows.",
+  "creators": [
+    {
+      "name": "Fast-PEEC Authors"
+    }
+  ],
+  "license": "agpl-3.0-only",
+  "access_right": "open",
+  "keywords": [
+    "PEEC",
+    "electromagnetics",
+    "RFIC",
+    "mmWave",
+    "EDA",
+    "transformer",
+    "inductor",
+    "MCP",
+    "IHP SG13G2"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/fastpeec/fastpeec",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If Fast-PEEC helped screen passive candidates in your research, please cite it as below."
+title: "Fast-PEEC: Sub-Second Quasistatic 3D PEEC Screener for Pre-EMX RF/mmWave Passive Optimization"
+type: software
+version: "0.1.2"
+date-released: "2026-12-29"
+license: "AGPL-3.0-only"
+repository-code: "https://github.com/fastpeec/fastpeec"
+url: "https://github.com/fastpeec/fastpeec"
+abstract: >-
+  Fast-PEEC is a sub-second Rust/Python 3D surface-panel PEEC electromagnetic
+  screener with spectral layered Green's functions (electrostatic and Sommerfeld
+  TE substrate eddy-current kernels), 2D rectangular-bar SIBC, multi-port
+  single-ended Touchstone (.sNp) extraction, built-in numerical trust flags,
+  and a stateless MCP JSON-RPC 2.0 interface for pre-EMX AI-agent and sweep
+  workflows.
+keywords:
+  - PEEC
+  - electromagnetics
+  - RFIC
+  - mmWave
+  - EDA
+  - passive components
+  - transformer
+  - inductor
+  - MCP
+  - IHP SG13G2
+authors:
+  - name: "Fast-PEEC Authors"
+    alias: "fastpeec"
+    website: "https://github.com/fastpeec"
+contact:
+  - email: "coreykao8787@gmail.com"
+    name: "Fast-PEEC Maintainer"

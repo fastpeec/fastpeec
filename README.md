@@ -160,5 +160,29 @@ python -m fastpeec.mcp_server
 
 ---
 
+## Privacy & Local-Only Execution
+Fast-PEEC runs **100% locally** on your machine (CLI, Python SDK, or local stdio MCP server). It makes **zero network calls**, sends **zero telemetry**, and never uploads layouts, GDSII files, or foundry stackup data.
+
+---
+
+## Citation
+If Fast-PEEC helps pre-screen passive candidates in your research, you can cite it via GitHub's **"Cite this repository"** button ([`CITATION.cff`](CITATION.cff)) or the BibTeX entry below:
+
+```bibtex
+@software{fastpeec2026,
+  author       = {{Fast-PEEC Authors}},
+  title        = {{Fast-PEEC}: Sub-Second Quasistatic 3D PEEC Screener for Pre-EMX RF/mmWave Passive Optimization},
+  version      = {0.1.2},
+  year         = {2026},
+  url          = {https://github.com/fastpeec/fastpeec},
+  note         = {Open-source pre-EMX screening tool (AGPL-3.0-only)}
+}
+```
+
+**Suggested drop-in Methods sentence (pre-screening + full-wave sign-off):**
+> *Initial passive candidate geometries were pre-screened using Fast-PEEC v0.1 [X] (a quasistatic 3D PEEC solver with layered Green's functions), and top-ranked candidates were subsequently verified and signed off using full-wave electromagnetic simulation (EMX / HFSS / Palace).*
+
+---
+
 ## License
 Released for free public evaluation under **GNU Affero General Public License v3.0 (AGPL-3.0-only)** — see [`LICENSE`](LICENSE) and [`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md).
