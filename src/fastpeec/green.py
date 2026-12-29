@@ -178,3 +178,97 @@ class LayeredGE:
 
     def eval_smooth(self, i: int, j: int, rho_m: np.ndarray) -> np.ndarray:
         return self._eval(self.smooth_tables[(i, j)], rho_m)
+
+
+class LayeredGA:
+    """Exact Sommerfeld TE magnetic vector potential correction for conductive substrates.
+
+    Computes the smooth eddy-current + displacement correction Delta_G_A(rho, z_sum; f)
+    relative to the static magnetostatic reference (PEC image at z_min if bottom_bc=='PEC',
+    or free space if bottom_bc=='OPEN').
+
+    Uses exact multi-layer TE transmission-line reflection recursion for all dielectric
+    layers up to the highest conductive layer (sigma > 0) and a fast 1D log-spaced Hankel
+    lookup table per unique z_sum = (z_i - z_sub) + (z_j - z_sub).
+    Guaranteed passive (-Im(Delta_Gamma_TE) >= 0 for all lambda >= 0).
+    """
+
+    def __init__(
+        self,
+        stackup: Stackup,
+        z_sums_um: Sequence[float],
+        freq_hz: float,
+        n_rho: int = 96,
+        rho_min_um: float = 0.05,
+        rho_max_um: float = 2000.0,
+        n_quad: int = 64,
+    ):
+        self.stackup = stackup
+        self.freq_hz = float(freq_hz)
+        self.rhos = np.geomspace(rho_min_um * 1e-6, rho_max_um * 1e-6, n_rho)
+        self.log_rhos = np.log(self.rhos)
+        self.z_sums = np.unique(np.round(np.asarray(z_sums_um, dtype=float), 3))
+        self.tables: Dict[int, np.ndarray] = {}
+        self.active = False
+
+        # Highest conductive dielectric layer defines the reference interface z_sub
+        cond_diels = [d for d in stackup.dielectrics if d.sigma > 0.0]
+        if not cond_diels:
+            return
+        self.active = True
+        self.z_sub_um = max(d.z_top for d in cond_diels)
+        self._build(n_quad)
+
+    def _build(self, n_quad: int) -> None:
+        from .stackup import EPS0, MU0
+
+        sub_layers = [d for d in self.stackup.dielectrics if d.z_top <= self.z_sub_um + 1e-9]
+        h_tot = max((self.z_sub_um - self.stackup.z_min) * 1e-6, 1e-5)
+        om = 2.0 * np.pi * max(self.freq_hz, 1.0)
+
+        # Smooth rational map u in (0, 1) -> lam in (0, inf) scaled to 1/h_tot
+        xi, wi = np.polynomial.legendre.leggauss(n_quad)
+        u = 0.5 * (xi + 1.0)
+        du = 0.5 * wi
+        lam_scale = 1.0 / h_tot
+        lam = lam_scale * u / np.maximum(1.0 - u, 1e-9)
+        dlam = lam_scale * du / np.maximum(1.0 - u, 1e-9) ** 2
+
+        # Exact multi-layer TE admittance recursion from z_min up to z_sub
+        # Normalize TE wave admittance Y_i = gamma_i (since mu = mu0 everywhere)
+        if self.stackup.bottom_bc == "PEC":
+            # PEC at z_min -> Y_in -> infinity (short circuit: Z_in = 0)
+            Z_in = np.zeros_like(lam, dtype=complex)
+        else:
+            # OPEN air half-space below z_min -> Y_in = lam (Z_in = 1/lam)
+            Z_in = 1.0 / np.maximum(lam, 1e-18)
+
+        for d in sub_layers:
+            h_m = d.thickness * 1e-6
+            k_sq = om * om * MU0 * EPS0 * d.eps_r * (1.0 - 1j * d.tand) - 1j * om * MU0 * d.sigma
+            g = np.sqrt(lam * lam - k_sq)
+            g = np.where(g.real < 0.0, -g, g)
+            th = np.tanh(g * h_m)
+            # Transmission line impedance step: Z_new = (Z_in + th/g) / (1 + g*Z_in*th)
+            Z_in = (Z_in + th / g) / (1.0 + g * Z_in * th)
+
+        # Reflection coefficient looking down from lossless oxide/air (gamma_0 = lam) into z_sub:
+        # Gamma_TE = (lam * Z_in - 1) / (lam * Z_in + 1)
+        gamma_te = (lam * Z_in - 1.0) / (lam * Z_in + 1.0)
+        gamma_ref = -np.exp(-2.0 * lam * h_tot) if self.stackup.bottom_bc == "PEC" else np.zeros_like(lam)
+        d_gamma = gamma_te - gamma_ref
+
+        J0m = j0(np.outer(self.rhos, lam))
+        w_base = d_gamma * dlam * (MU0 / (4.0 * np.pi))
+        for idx, zs_um in enumerate(self.z_sums):
+            zs_m = max(float(zs_um), 1e-4) * 1e-6
+            weights = w_base * np.exp(-np.minimum(lam * zs_m, 300.0))
+            self.tables[idx] = J0m @ weights
+
+    def eval_pair(self, z_sum_um: float, rho_m: np.ndarray) -> np.ndarray:
+        if not self.active:
+            return np.zeros_like(rho_m, dtype=complex)
+        idx = int(np.argmin(np.abs(self.z_sums - z_sum_um)))
+        tab = self.tables[idx]
+        lr = np.log(np.clip(rho_m, self.rhos[0], self.rhos[-1]))
+        return np.interp(lr, self.log_rhos, tab.real) + 1j * np.interp(lr, self.log_rhos, tab.imag)

@@ -7,9 +7,12 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
-from .green import LayeredGE
+from .green import LayeredGA, LayeredGE
 from .interp import adaptive_frequency_sample
-from .kernels import build_Lp, build_P, panel_z_planes_um, rect_bar_wall_zs, sibc_impedance
+from .kernels import (
+    build_dLp_eddy, build_Lp, build_P, filament_z_sums_um, panel_z_planes_um,
+    rect_bar_wall_zs, sibc_impedance,
+)
 from .mesher import Mesh
 from .stackup import Stackup
 
@@ -65,6 +68,7 @@ class Solver:
         self.near_ratio_p = near_ratio_p
         self.near_ratio_lp = near_ratio_lp
         self._ge_cache: Dict[Tuple[tuple, float], LayeredGE] = {}
+        self._ga_cache: Dict[Tuple[tuple, float], LayeredGA] = {}
         self._bar2d_geom_cache: dict = {}
         self._bar_zs_cache: Dict[Tuple, complex] = {}
 
@@ -78,6 +82,13 @@ class Solver:
         if key not in self._ge_cache:
             self._ge_cache[key] = LayeredGE(self.stackup, z_planes, freq_hz=freq_hz)
         return self._ge_cache[key]
+
+    def _get_ga(self, z_sums: List[float], freq_hz: float) -> LayeredGA:
+        f_key = round(math.log10(max(freq_hz, 1.0)), 3)
+        key = (tuple(z_sums), f_key)
+        if key not in self._ga_cache:
+            self._ga_cache[key] = LayeredGA(self.stackup, z_sums, freq_hz=freq_hz)
+        return self._ga_cache[key]
 
     def _branch_impedance(self, mesh: Mesh, freq_hz: float) -> np.ndarray:
         z = np.zeros(mesh.Nb, dtype=complex)
@@ -158,6 +169,11 @@ class Solver:
                 B[ref_id, p] -= 1.0
 
         z_planes = panel_z_planes_um(mesh.panels)
+        cond_diels = [d for d in self.stackup.dielectrics if d.sigma > 0.0]
+        ga_z_sums = (
+            filament_z_sums_um(mesh.filaments, max(d.z_top for d in cond_diels))
+            if (cond_diels and Nb > 0) else []
+        )
 
         # 3) Electrostatic P / C assembly:
         # - For frequency-independent dielectrics: build P once.
@@ -167,6 +183,7 @@ class Solver:
         t_p_acc = [0.0]
         p_eigmin_acc = [float("inf")]
         geom_cache: dict = {}
+        eddy_geom_cache: dict = {}
         c_anchors: List[Tuple[float, np.ndarray]] = []
         C_static = None
         if include_cap and not freq_dep_p:
@@ -220,7 +237,12 @@ class Solver:
                 else:
                     # Keep topological equipotential tie resistances even in lossless mode
                     z_int = np.array([f.r_fixed if f.mode == "tie" else 0.0 for f in mesh.filaments], dtype=complex)
-                Zb = 1j * w * Lp
+                if ga_z_sums:
+                    ga = self._get_ga(ga_z_sums, f_hz)
+                    dLp = build_dLp_eddy(mesh.filaments, ga, geom_cache=eddy_geom_cache)
+                    Zb = 1j * w * (Lp + dLp)
+                else:
+                    Zb = 1j * w * Lp
                 Zb[np.diag_indices(Nb)] += z_int
                 Y_ind = A @ np.linalg.solve(Zb, A.T)
             else:

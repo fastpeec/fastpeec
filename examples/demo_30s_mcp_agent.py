@@ -122,8 +122,8 @@ def main() -> int:
                 f"{m['Lp_pH']:7.1f} {m['Ls_pH']:7.1f} {abs(m['k']):6.3f} "
                 f"{dlam:6.3f} {'PASS' if trust_ok else 'WARN':>5s} {ms:6.1f}"
             )
-        print("\nNote: Quasistatic PEEC matches 3D bar Q well up to ~50 GHz (+8..9% vs OpenEMS), but omits >60 GHz radiation")
-        print("      and low-resistivity Si eddy currents. Always arbitrate final Q/loss and tape-out sign-off on EMX / full-wave EM.")
+        print("\nNote: Quasistatic PEEC matches 3D bar Q well up to ~50 GHz (-6..+8% vs OpenEMS), but omits >60 GHz radiation.")
+        print("      Always arbitrate final Q/loss and tape-out sign-off on EMX / full-wave EM.")
         return 0
     finally:
         proc.stdin.close()

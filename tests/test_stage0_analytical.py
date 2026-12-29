@@ -228,6 +228,40 @@ class TestStage0Analytical(unittest.TestCase):
         self.assertLessEqual(res.passivity_max, 1.0 + 1e-6)
         self.assertLess(res.reciprocity_max, 1e-10)
 
+    def test_7_layered_ga_eddy_and_port_aligned_plate(self):
+        """Verify Sommerfeld TE conductive-Si eddy loss (LayeredGA) and exact port-aligned Plate nodes."""
+        st_hi = Stackup.ihp_sg13g2_open()
+        st_cmos = Stackup(
+            [DielectricLayer("SUB", 0.0, 200.0, 11.9, 0.0, 100.0)] + st_hi.dielectrics[1:],
+            st_hi.conductors, st_hi.vias, st_hi.bottom_bc,
+        )
+        pts = [(-32.0, 10.0), (-32.0, 32.0), (32.0, 32.0), (32.0, -32.0), (-32.0, -32.0), (-32.0, -10.0)]
+        layout = Layout(
+            traces=[Trace(pts, width=8.0, layer="TopMetal1", net="IND")],
+            plates=[Plate((-44.0, -22.0, -18.0, 18.0), "Metal1", net="GND", nx=2, ny=3)],
+            ports=[
+                Port("P1", (-32.0, 10.0), "TopMetal1", ref=(-32.0, 10.0), ref_layer="Metal1"),
+                Port("P2", (-32.0, -10.0), "TopMetal1", ref=(-32.0, -10.0), ref_layer="Metal1"),
+            ],
+        )
+        mesh_hi = Mesher(st_hi, MeshConfig(lmax_um=16.0, wmax_um=4.0, max_nw=3)).build(layout)
+        for _, _, ref_id, _ in mesh_hi.ports:
+            p_ref = mesh_hi.panels[ref_id]
+            self.assertLess(abs(p_ref.cx - (-32.0)), 0.01)
+            self.assertLess(abs(abs(p_ref.cy) - 10.0), 0.01)
+
+        res_hi = Solver(st_hi).solve(mesh_hi, [50.0, 70.0], include_loss=False)
+        mesh_cmos = Mesher(st_cmos, MeshConfig(lmax_um=16.0, wmax_um=4.0, max_nw=3)).build(layout)
+        res_cmos = Solver(st_cmos).solve(mesh_cmos, [50.0, 70.0], include_loss=False)
+
+        zd_hi = (res_hi.Z[1, 0, 0] + res_hi.Z[1, 1, 1] - res_hi.Z[1, 0, 1] - res_hi.Z[1, 1, 0]).real
+        zd_cmos = (res_cmos.Z[1, 0, 0] + res_cmos.Z[1, 1, 1] - res_cmos.Z[1, 0, 1] - res_cmos.Z[1, 1, 0]).real
+        print(f"\n[Test 7] LayeredGA CMOS Eddy @70G: R_sub(2 S/m)={zd_hi:.3f} vs R_sub(100 S/m)={zd_cmos:.3f} Ohm, "
+              f"pass_cmos={res_cmos.passivity_max:.5f}, recip={res_cmos.reciprocity_max:.2e}")
+        self.assertGreater(zd_cmos, zd_hi + 0.3)
+        self.assertLessEqual(res_cmos.passivity_max, 1.0 + 1e-6)
+        self.assertLess(res_cmos.reciprocity_max, 1e-11)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

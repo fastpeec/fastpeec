@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from typing import List, Tuple
 import numpy as np
 
-from .green import LayeredGE
+from .green import LayeredGA, LayeredGE
 from .stackup import MU0
 
 try:
@@ -483,6 +483,59 @@ def build_Lp(filaments: List[Filament], near_ratio: float = 4.0,
         Lp = Lp + 0.5 * (Lp_img + Lp_img.T)
 
     return 0.5 * (Lp + Lp.T)
+
+
+def filament_z_sums_um(filaments: List[Filament], z_sub_um: float) -> List[float]:
+    """Return unique rounded z_sum = (z_i - z_sub) + (z_j - z_sub) planes in um for LayeredGA."""
+    zs = sorted({round(0.5 * (f.p1[2] + f.p2[2]) - z_sub_um, 3) for f in filaments if f.mode != "tie"})
+    if not zs:
+        return [1.0]
+    out = set()
+    for i, zi in enumerate(zs):
+        for zj in zs[i:]:
+            out.add(round(max(zi + zj, 1e-3), 3))
+    return sorted(out)
+
+
+def build_dLp_eddy(filaments: List[Filament], ga: LayeredGA,
+                   geom_cache: dict | None = None) -> np.ndarray:
+    """Complex eddy-current & substrate TE correction Delta_Lp (H) for horizontal filaments."""
+    Nb = len(filaments)
+    if Nb == 0 or not ga.active:
+        return np.zeros((Nb, Nb), dtype=complex)
+    if geom_cache is not None and "blocks" in geom_cache:
+        blocks = geom_cache["blocks"]
+    else:
+        p1 = np.array([f.p1 for f in filaments], dtype=float) * 1e-6
+        p2 = np.array([f.p2 for f in filaments], dtype=float) * 1e-6
+        mid = 0.5 * (p1 + p2)
+        mask = np.array([f.mode != "tie" for f in filaments], dtype=float)
+        vec_xy = (p2[:, :2] - p1[:, :2]) * mask[:, None]
+        dot_xy = vec_xy @ vec_xy.T
+        rho = np.hypot(mid[:, None, 0] - mid[None, :, 0], mid[:, None, 1] - mid[None, :, 1])
+        z_rel_um = np.round(mid[:, 2] * 1e6 - ga.z_sub_um, 3)
+        uniq_z, inv = np.unique(z_rel_um, return_inverse=True)
+        blocks = []
+        for a in range(len(uniq_z)):
+            ia = np.where((inv == a) & (mask > 0.5))[0]
+            if len(ia) == 0:
+                continue
+            for b in range(a, len(uniq_z)):
+                ib = np.where((inv == b) & (mask > 0.5))[0]
+                if len(ib) == 0:
+                    continue
+                z_sum_um = max(float(uniq_z[a] + uniq_z[b]), 1e-3)
+                blocks.append((a == b, ia, ib, z_sum_um, rho[np.ix_(ia, ib)], dot_xy[np.ix_(ia, ib)]))
+        if geom_cache is not None:
+            geom_cache["blocks"] = blocks
+
+    dLp = np.zeros((Nb, Nb), dtype=complex)
+    for is_diag, ia, ib, z_sum_um, rho_blk, dot_blk in blocks:
+        blk = dot_blk * ga.eval_pair(z_sum_um, rho_blk)
+        dLp[np.ix_(ia, ib)] = blk
+        if not is_diag:
+            dLp[np.ix_(ib, ia)] = blk.T
+    return 0.5 * (dLp + dLp.T)
 
 
 def sibc_impedance(sigma: float, thick_m: float, freq_hz: float, dual_face: bool = False) -> complex:

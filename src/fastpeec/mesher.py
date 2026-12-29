@@ -74,6 +74,56 @@ def _nonuniform_strip_edges(w: float, n: int) -> List[Tuple[float, float]]:
     return out
 
 
+def _aligned_1d_intervals(lo: float, hi: float, n_base: int, pins: List[float]) -> List[Tuple[float, float]]:
+    """Build non-overlapping 1D cell intervals (center, width) covering [lo, hi] such that
+    every interior pin coordinate lands on an exact cell center (eliminating port-snap jitter)."""
+    span = hi - lo
+    if not pins or span <= 1e-6:
+        step = span / n_base
+        return [(lo + (i + 0.5) * step, step) for i in range(n_base)]
+
+    # Keep interior pins strictly inside [lo, hi] and deduplicate close pins
+    margin = 0.02 * span
+    valid = sorted(p for p in pins if lo + margin < p < hi - margin)
+    dedup: List[float] = []
+    min_sep = max(0.25 * span / max(n_base, 2), 0.5)
+    for p in valid:
+        if not dedup or (p - dedup[-1]) >= min_sep:
+            dedup.append(p)
+    if not dedup:
+        step = span / n_base
+        return [(lo + (i + 0.5) * step, step) for i in range(n_base)]
+
+    target_step = span / max(n_base, len(dedup) + 1)
+    # Assign each pin a symmetric interval [p - hw, p + hw] that never overlaps neighbors or walls
+    pin_boxes: List[Tuple[float, float, float]] = []
+    for i, p in enumerate(dedup):
+        left_lim = p - lo if i == 0 else 0.5 * (p - dedup[i - 1])
+        right_lim = hi - p if i == len(dedup) - 1 else 0.5 * (dedup[i + 1] - p)
+        hw = min(0.5 * target_step, 0.9 * left_lim, 0.9 * right_lim)
+        pin_boxes.append((p - hw, p + hw, p))
+
+    # Fill gaps between [lo, box0], [box_k, box_{k+1}], [box_last, hi] evenly
+    intervals: List[Tuple[float, float]] = []
+    cur = lo
+    for b_lo, b_hi, p in pin_boxes:
+        gap = b_lo - cur
+        if gap > 1e-3:
+            ng = max(1, int(round(gap / target_step)))
+            dg = gap / ng
+            for k in range(ng):
+                intervals.append((cur + (k + 0.5) * dg, dg))
+        intervals.append((p, b_hi - b_lo))
+        cur = b_hi
+    gap = hi - cur
+    if gap > 1e-3:
+        ng = max(1, int(round(gap / target_step)))
+        dg = gap / ng
+        for k in range(ng):
+            intervals.append((cur + (k + 0.5) * dg, dg))
+    return intervals
+
+
 class Mesher:
     """Convert Layout + Stackup into a non-overlapping 3D PEEC Mesh."""
 
@@ -159,9 +209,10 @@ class Mesher:
                 _, _, _, _, L2, ux2, uy2 = raw_segs[i + 1]
                 cos_th = max(-0.999, min(1.0, ux1 * ux2 + uy1 * uy2))
                 if cos_th < 0.98:
-                    # bend angle theta in (0, pi); effective inner-corner current centroid inset
+                    # bend angle theta in (0, pi); geometric inner-corner current centroid inset
+                    # (~0.12*w per leg = 0.24*w total per 90-deg corner, matching exact right-angle L reduction)
                     bend_th = math.acos(cos_th)
-                    inset = min(0.22 * w * math.tan(0.5 * bend_th), 0.25 * L1, 0.25 * L2)
+                    inset = min(0.12 * w * math.tan(0.5 * bend_th), 0.25 * L1, 0.25 * L2)
                     trims_end[i] = inset
                     trims_start[i + 1] = inset
 
@@ -314,24 +365,25 @@ class Mesher:
                 self._tie_nodes(prev_end_hub, start_hub, tr.layer)
             prev_end_hub = end_hub
 
-    def _mesh_plate(self, pl: Plate) -> None:
+    def _mesh_plate(self, pl: Plate, pin_x: Optional[List[float]] = None,
+                    pin_y: Optional[List[float]] = None) -> None:
         prim_id = self._next_prim_id
         self._next_prim_id += 1
         cond = self.stackup.conductors[pl.layer]
         x0, x1, y0, y1 = pl.rect
         W, H = x1 - x0, y1 - y0
         pitch = pl.pitch or self.cfg.plate_pitch_um
-        nx = pl.nx or max(1, int(math.ceil(W / pitch)))
-        ny = pl.ny or max(1, int(math.ceil(H / pitch)))
-        dx, dy = W / nx, H / ny
+        nx_base = pl.nx or max(1, int(math.ceil(W / pitch)))
+        ny_base = pl.ny or max(1, int(math.ceil(H / pitch)))
+        xs = _aligned_1d_intervals(x0, x1, nx_base, pin_x or [])
+        ys = _aligned_1d_intervals(y0, y1, ny_base, pin_y or [])
+        nx, ny = len(xs), len(ys)
         t = cond.thickness
         mode = "sheet" if cond.is_sheet else "sibc2"
 
         grid = np.empty((nx, ny), dtype=int)
-        for ix in range(nx):
-            cx = x0 + (ix + 0.5) * dx
-            for iy in range(ny):
-                cy = y0 + (iy + 0.5) * dy
+        for ix, (cx, dx) in enumerate(xs):
+            for iy, (cy, dy) in enumerate(ys):
                 nid = self._add_panel(Panel(
                     cx=cx, cy=cy, cz=cond.z_center,
                     ux=1.0, uy=0.0, uz=0.0,
@@ -345,7 +397,7 @@ class Mesher:
 
         # X-directed filaments between adjacent columns
         for ix in range(nx - 1):
-            for iy in range(ny):
+            for iy, (_, dy) in enumerate(ys):
                 n1, n2 = int(grid[ix, iy]), int(grid[ix + 1, iy])
                 p1, p2 = self.panels[n1], self.panels[n2]
                 self._add_filament(Filament(
@@ -355,7 +407,7 @@ class Mesher:
                     wx=0.0, wy=1.0, wz=0.0, tx=0.0, ty=0.0, tz=1.0,
                 ))
         # Y-directed filaments between adjacent rows
-        for ix in range(nx):
+        for ix, (_, dx) in enumerate(xs):
             for iy in range(ny - 1):
                 n1, n2 = int(grid[ix, iy]), int(grid[ix, iy + 1])
                 p1, p2 = self.panels[n1], self.panels[n2]
@@ -443,8 +495,21 @@ class Mesher:
     def build(self, layout: Layout) -> Mesh:
         for tr in layout.traces:
             self._mesh_trace(tr)
+        # Collect port & via pin coordinates per layer so plates align cell centers cleanly
+        pins_by_layer: Dict[str, List[Tuple[float, float]]] = {}
+        for pt in layout.ports:
+            pins_by_layer.setdefault(pt.layer, []).append(pt.pos)
+            if pt.ref is not None:
+                pins_by_layer.setdefault(pt.ref_layer or pt.layer, []).append(pt.ref)
+        for v in layout.vias:
+            pins_by_layer.setdefault(v.layer1, []).append(v.xy)
+            pins_by_layer.setdefault(v.layer2, []).append(v.xy)
+
         for pl in layout.plates:
-            self._mesh_plate(pl)
+            x0, x1, y0, y1 = pl.rect
+            lpins = [(px, py) for px, py in pins_by_layer.get(pl.layer, [])
+                     if x0 <= px <= x1 and y0 <= py <= y1]
+            self._mesh_plate(pl, [p[0] for p in lpins], [p[1] for p in lpins])
         self._stitch_coincident_anchors()
         self._stitch_touching_primitives()
         for v in layout.vias:
