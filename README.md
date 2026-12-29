@@ -109,14 +109,14 @@ On high-core-count CPUs (28 logical threads), leaving `OPENBLAS_NUM_THREADS` uns
 ### Option A: Prebuilt Wheel (No Rust Required)
 Download the wheel matching your OS/Python version from [GitHub Releases](https://github.com/fastpeec/fastpeec/releases) (**Linux x86_64 Py3.10–3.13** and **Windows x64 Py3.11–3.12**):
 ```bash
-pip install fastpeec-0.1.0-*.whl
+pip install fastpeec-0.1.2-*.whl
 ```
 *(Automatically installs `numpy`, `scipy`, and `gdstk`.)*
 
 ### Option B: Docker (Zero Local Rust/Python Setup — CI-Verified on `ubuntu-latest`)
 ```bash
-docker build -t fastpeec:0.1.0 .
-docker run --rm fastpeec:0.1.0 python examples/demo_30s_mcp_agent.py
+docker build -t fastpeec:0.1.2 .
+docker run --rm fastpeec:0.1.2 python examples/demo_30s_mcp_agent.py
 ```
 
 ### Option C: Build From Source (Requires Rust `cargo` + `maturin`)

@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 import math
-import os
+import os, shutil
 import subprocess
 import sys
 import tempfile
@@ -29,7 +29,7 @@ sys.path.append(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__f
 from fastpeec import Layout, MeshConfig, Mesher, Plate, Port, Solver, Stackup, Trace
 from fastpeec.metrics import extract_inductor_2port
 
-PALACE_BIN = "/home/coreykao/palace_venv/bin/palace"
+PALACE_BIN = os.environ.get("PALACE_BIN") or shutil.which("palace") or "palace"
 PALACE_NP = "8"
 
 CANDIDATES = [

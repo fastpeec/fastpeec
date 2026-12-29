@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "fastpeec"
-version = "0.1.0"
+version = "0.1.2"
 description = "Sub-second 3D surface-panel PEEC EM verification engine for multi-port RF/mmWave passives and AI agents"
 readme = "README.md"
 license = { file = "LICENSE" }
